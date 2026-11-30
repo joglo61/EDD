@@ -586,8 +586,21 @@ ${tbl(['Tema','En el material','Correcto'],[
 ['Reducción del arreglo dinámico','«inferior a x−1 veces su capacidad»','El ejemplo aplica «tamaño &lt; capacidad / x»']])}
 `;
 
+const HERO_CODE = `def insertar(H, x):
+    H.append(x)
+    k = len(H) - 1
+    while k > 0 and H[(k - 1) // 2] > H[k]:
+        H[k], H[(k - 1) // 2] = H[(k - 1) // 2], H[k]
+        k = (k - 1) // 2`;
 const HOME = () => `
-${arrTitle('Estructuras de datos')}
+<section class="hero">
+<div class="hero-code"><div class="bar"><i></i><i></i><i></i><span>monticulo.py</span></div>${code(HERO_CODE)}</div>
+<h1>Estructuras de Datos desde cero</h1>
+<div class="hero-meta"><span>Primer corte</span><b>/</b><span>${UNITS.length} unidades</span><b>/</b><span>${CODE.P.length} retos de código</span><b>/</b><span>Juez de Python</span></div>
+<p class="sub2">Arreglos, listas, pilas, colas y montículos con simuladores, quices por unidad y ejercicios de parciales viejos. Escribe tu solución en Python y el juez te dice si es correcta y <strong>cuánto cuesta en Big O</strong>.</p>
+<div class="hero-ctas"><a class="btn primary" href="#u02">Empezar la unidad 02</a><a class="btn" href="#codigo">Punto de código</a><a class="btn" href="#arboles">Árboles binarios</a></div>
+<p class="hero-foot">Creado por <a href="https://github.com/Joglo61" target="_blank" rel="noopener">@Joglo61</a> para el curso de Estructuras de Datos, UNAL Medellín</p>
+</section>
 <p class="lead">Teoría de las unidades 02 a 06, simuladores para ver cada estructura en acción y un quiz al final de cada unidad con la explicación de cada respuesta.</p>
 ${KEY}
 <h2>Cómo usar esta guía</h2>

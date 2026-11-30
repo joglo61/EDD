@@ -1,17 +1,17 @@
 /* ============ Navegación ============ */
 function renderNav(){
   const cur = location.hash.slice(1) || 'inicio';
-  const link = (id, num, label, badge) => `<a href="#${id}" class="${cur === id ? 'on' : ''}"><span class="num">${num}</span><span>${label}</span>${badge}</a>`;
-  document.getElementById('nav').innerHTML = link('inicio', '—', 'Inicio', '<span></span>') +
+  const link = (id, num, kick, label, badge) => `<a href="#${id}" class="${cur === id ? 'on' : ''}"${cur === id ? ' aria-current="page"' : ''}><span class="num">${num}</span><span class="nlbl"><span class="kick">${kick}</span><span class="ttl">${label}</span></span>${badge}</a>`;
+  document.getElementById('nav').innerHTML = link('inicio', '~', 'Inicio', 'Cómo usar la guía', '<span></span>') +
     '<div class="sep"></div><div class="grp">Teoría</div>' +
-    UNITS.map(u => link(u.id, u.num, u.short, scoreBadge(u.id))).join('') +
-    link('resumen', 'Σ', 'Resumen y simulacro', scoreBadge('final')) +
+    UNITS.map(u => link(u.id, u.num, 'Unidad ' + u.num, u.short, scoreBadge(u.id))).join('') +
+    link('resumen', 'Σ', 'Simulacro', 'Resumen y simulacro', scoreBadge('final')) +
     '<div class="sep"></div><div class="grp">Práctica</div>' +
-    link('practica', 'P', 'Parciales', '<span></span>') +
-    link('p1', 'N1', 'Nivel 1: opciones', scoreBadge('p1')) +
-    link('p2', 'N2', 'Nivel 2: abierto', scoreBadge('p2')) +
-    link('codigo', 'C', 'Punto de código', '<span></span>') +
-    link('arboles', 'Á', 'Árboles binarios', '<span></span>');
+    link('practica', 'P', 'Parciales', 'Ejercicios de parciales', '<span></span>') +
+    link('p1', 'N1', 'Nivel 1', '¿Qué imprime? Opciones', scoreBadge('p1')) +
+    link('p2', 'N2', 'Nivel 2', 'Respuesta abierta', scoreBadge('p2')) +
+    link('codigo', '{}', 'Código', 'Punto de código', '<span></span>') +
+    link('arboles', 'Á', 'Diseñador', 'Árboles binarios', '<span></span>');
   const ids = [...UNITS.map(u => u.id), 'final', 'p1', 'p2'];
   const passed = ids.filter(id => best(id) >= 80).length;
   document.getElementById('progTxt').textContent = `${passed} de ${ids.length} pruebas aprobadas`;
@@ -53,6 +53,15 @@ function route(){
   renderNav();
   window.scrollTo(0, 0);
 }
+(function(){
+  const b = document.getElementById('themeBtn');
+  const root = document.documentElement;
+  const moon = '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
+  const sun = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+  const paint = () => { const light = root.dataset.theme === 'light'; b.querySelector('svg').innerHTML = light ? moon : sun; b.setAttribute('aria-label', light ? 'Cambiar a tema oscuro' : 'Cambiar a tema claro'); document.querySelector('meta[name=theme-color]').content = light ? '#ffffff' : '#000000'; };
+  b.addEventListener('click', () => { const t = root.dataset.theme === 'light' ? 'dark' : 'light'; root.dataset.theme = t; try { localStorage.setItem('edd-theme', t); } catch (e) {} paint(); });
+  paint();
+})();
 (function(){
   const btn = document.getElementById('fsBtn');
   const el = document.documentElement;

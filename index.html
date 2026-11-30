@@ -4,20 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Estructuras de Datos Interactivo</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%231f4fe0%22/%3E%3Cg%20stroke%3D%22%23fff%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%3E%3Cline%20x1%3D%2232%22%20y1%3D%2216%22%20x2%3D%2217%22%20y2%3D%2234%22/%3E%3Cline%20x1%3D%2232%22%20y1%3D%2216%22%20x2%3D%2247%22%20y2%3D%2234%22/%3E%3Cline%20x1%3D%2217%22%20y1%3D%2234%22%20x2%3D%2211%22%20y2%3D%2250%22/%3E%3Cline%20x1%3D%2217%22%20y1%3D%2234%22%20x2%3D%2225%22%20y2%3D%2250%22/%3E%3C/g%3E%3Cg%20fill%3D%22%23fff%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2215%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%2234%22%20r%3D%226%22/%3E%3Ccircle%20cx%3D%2247%22%20cy%3D%2234%22%20r%3D%226%22/%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2250%22%20r%3D%225%22/%3E%3Ccircle%20cx%3D%2225%22%20cy%3D%2250%22%20r%3D%225%22/%3E%3C/g%3E%3C/svg%3E">
-<meta name="theme-color" content="#1f4fe0">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23000000%22%20stroke%3D%22%23333%22%20stroke-width%3D%222%22/%3E%3Cg%20stroke%3D%22%23fff%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%3E%3Cline%20x1%3D%2232%22%20y1%3D%2216%22%20x2%3D%2217%22%20y2%3D%2234%22/%3E%3Cline%20x1%3D%2232%22%20y1%3D%2216%22%20x2%3D%2247%22%20y2%3D%2234%22/%3E%3Cline%20x1%3D%2217%22%20y1%3D%2234%22%20x2%3D%2211%22%20y2%3D%2250%22/%3E%3Cline%20x1%3D%2217%22%20y1%3D%2234%22%20x2%3D%2225%22%20y2%3D%2250%22/%3E%3C/g%3E%3Cg%20fill%3D%22%23fff%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2215%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%2234%22%20r%3D%226%22/%3E%3Ccircle%20cx%3D%2247%22%20cy%3D%2234%22%20r%3D%226%22/%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2250%22%20r%3D%225%22/%3E%3Ccircle%20cx%3D%2225%22%20cy%3D%2250%22%20r%3D%225%22/%3E%3C/g%3E%3C/svg%3E">
+<meta name="theme-color" content="#000000">
+<meta name="author" content="Joglo61">
+<meta name="description" content="Estructuras de Datos interactivo: teoría, quices, parciales y retos de programación con juez de Python. Primer corte, unidades 02 a 06.">
+<script>try{const t=localStorage.getItem('edd-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 <div class="shell">
   <aside>
-    <div class="brand"><div class="brand-mark" aria-hidden="true"><span>E</span><span>D</span><span>D</span></div><div class="brand-name">Estructuras de Datos</div><div class="brand-sub">Primer corte: unidades 02 a 06</div></div>
+    <div class="brand"><a class="brand-name" href="#inicio" style="text-decoration:none;color:inherit">Estructuras de Datos</a><button class="theme-btn" id="themeBtn" type="button" aria-label="Cambiar entre tema oscuro y claro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div>
     <nav id="nav"></nav>
     <button class="fs-btn" id="fsBtn" type="button" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M1 5V1h4M11 1h4v4M15 11v4h-4M5 15H1v-4"/></svg><span>Pantalla completa</span></button>
     <div class="progress"><span id="progTxt">0 de 8 pruebas aprobadas</span><div class="meter" id="meter" aria-hidden="true"></div></div>
+    <div class="credit">Creado por <a href="https://github.com/Joglo61" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>@Joglo61</a></div>
   </aside>
   <main id="view"></main>
 </div>
