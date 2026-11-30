@@ -460,3 +460,18 @@ pre.drac,.lgrid,.legend,.edwrap,.hero-code{border:1px solid var(--sx-line)}
 .edwrap .editor{caret-color:var(--sx-fg)}
 .edwrap .editor::selection{background:var(--sx-sel)}
 .edwrap .editor:focus{outline:2px solid var(--sx-k)}
+
+/* Suma de complejidades al final de cada ejemplo */
+.lsum{margin:18px 0 36px;padding:18px 20px;border:1px solid var(--line);border-radius:var(--r2);background:var(--sheet)}
+.lsum h4{margin:0 0 10px;font-size:15px;letter-spacing:-.02em}
+.lsum .tbl{margin:0 0 14px;background:transparent}
+.lsum td{font-size:14px}
+.lsum td.mono{font-family:var(--font-mono);font-size:12.5px;white-space:nowrap}
+.fcalc{display:grid;gap:6px}
+.fcalc p{margin:0;display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;max-width:none}
+.fcalc span:first-child{font-family:var(--font-mono);font-size:11px;color:var(--faint)}
+.fcalc code{justify-self:start;white-space:normal}
+.fcalc p:last-child code{font-weight:600}
+.fnote{margin:12px 0 0;font-size:14px;color:var(--muted)}
+@media (max-width:860px){.fcalc p{grid-template-columns:1fr;gap:2px}.lsum{padding:14px}}
+.fcalc .c{justify-self:start}
