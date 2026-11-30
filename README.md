@@ -18,9 +18,14 @@ js/practica.js      Nivel 1 y Nivel 2
 js/codigo.js        punto de código y juez de Python (Pyodide)
 js/arboles.js       diseñador de árboles binarios
 js/app.js           navegación y rutas
+pyodide/            copia de Python (Pyodide 0.26.4) de respaldo
 ```
 
 Los scripts se cargan en ese orden y comparten variables globales. No cambies el orden en `index.html`.
+
+## Juez de Python
+
+Carga Pyodide 0.26.4 en este orden: jsDelivr, unpkg y, si ambos fallan, la copia de `pyodide/`.
 
 ## Probar en local
 
