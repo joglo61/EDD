@@ -35,7 +35,7 @@ function arrTitle(t){
 }
 function scoreBadge(id){ const b = best(id); return `<span class="badge ${b >= 80 ? 'ok' : ''}">${b === undefined ? 'sin hacer' : b + ' %'}</span>`; }
 const EXAM_SIZE = 20;
-/* ============ Resaltado tipo Dracula ============ */
+/* ============ Resaltado de código ============ */
 const PYK = new Set('def class return if elif else while for in not and or import from as break continue pass lambda with try except finally raise yield global del is'.split(' '));
 const PYC = new Set(['True', 'False', 'None', 'null']);
 const PYB = new Set('print input int len range list tuple map sorted sum max min str float abs enumerate any all reversed zip set dict append pop popleft appendleft extend insert sort remove heappush heappop heapify bisect_left bisect_right insort deque index split join strip readline read heapq bisect collections sys'.split(' '));

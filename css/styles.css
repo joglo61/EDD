@@ -441,3 +441,22 @@ nav a .badge{font-size:9px;padding:0 6px}
   .hero-code pre.drac{font-size:12px;padding:12px 14px}
   .hero-meta{font-size:10.5px}
 }
+
+/* Resaltado de código sobre negro (reemplaza Dracula) */
+:root{--sx-bg:#0a0a0a;--sx-fg:#ededed;--sx-line:#1f1f1f;--sx-hover:#141414;--sx-k:#a78bfa;--sx-f:#60a5fa;--sx-b:#fb923c;--sx-s:#4ade80;--sx-n:#f472b6;--sx-o:#2dd4bf;--sx-p:#ff6369;--sx-c:#666666;--sx-ln:#4d4d4d;--sx-sel:rgba(167,139,250,.28)}
+:root[data-theme="light"]{--sx-bg:#fafafa;--sx-fg:#171717;--sx-line:#e5e5e5;--sx-hover:#f2f2f2;--sx-k:#7c3aed;--sx-f:#2563eb;--sx-b:#c2410c;--sx-s:#15803d;--sx-n:#db2777;--sx-o:#0d9488;--sx-p:#dc2626;--sx-c:#8f8f8f;--sx-ln:#a3a3a3;--sx-sel:rgba(124,58,237,.18)}
+pre.drac,.lgrid,.legend,.edwrap,.hero-code,.hero-code pre.drac{background:var(--sx-bg);color:var(--sx-fg)}
+pre.drac,.lgrid,.legend,.edwrap,.hero-code{border:1px solid var(--sx-line)}
+.hero-code pre.drac{border:0}
+.hero-code .bar{border-bottom-color:var(--sx-line)}
+.hero-code .bar i{background:var(--line2)}
+.x-k{color:var(--sx-k)}.x-f{color:var(--sx-f)}.x-b{color:var(--sx-b);font-style:normal}.x-s{color:var(--sx-s)}.x-n{color:var(--sx-n)}.x-o{color:var(--sx-o)}.x-p{color:var(--sx-p);font-style:italic}.x-c{color:var(--sx-c);font-style:italic}
+.legend span{color:var(--muted)}
+.lrow .ln{color:var(--sx-ln)}
+.lrow .lx{border-left:1px solid var(--sx-line)}
+.lrow:hover{background:var(--sx-hover)}
+.edwrap{border-radius:var(--r2)}
+.edwrap .edhl{color:var(--sx-fg)}
+.edwrap .editor{caret-color:var(--sx-fg)}
+.edwrap .editor::selection{background:var(--sx-sel)}
+.edwrap .editor:focus{outline:2px solid var(--sx-k)}

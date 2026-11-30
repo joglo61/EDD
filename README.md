@@ -9,7 +9,7 @@ Página en vivo: https://edd-unal.vercel.app
 ```
 index.html          esqueleto de la página
 css/styles.css      estilos
-js/utils.js         utilidades, progreso y resaltado tipo Dracula
+js/utils.js         utilidades, progreso y resaltado de código
 js/contenido.js     teoría de las unidades, resumen e inicio
 js/quiz.js          quices y simulacro
 js/simuladores.js   simuladores de la teoría

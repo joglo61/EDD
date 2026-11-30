@@ -84,7 +84,7 @@ function CODIGO(){
 <h2>Nuevos, con el mismo estilo</h2>
 <p>Problemas diseñados para esta guía con los temas del curso: pilas, colas, bicolas, montículos y búsqueda binaria.</p>
 <div class="units">${CODE.P.filter(c => c.id[0] === 'd').map(c => `<a class="unit-row" href="#${c.id}"><span class="idx">${c.id.toUpperCase()}</span><span><b>${c.title}</b><small>Meta ${c.tlabel}</small></span>${scoreBadge(c.id)}</a>`).join('')}</div>
-<h2>Colores del código</h2><p>El código usa los colores del tema Dracula de VS Code:</p>${LEGEND}
+<h2>Colores del código</h2><p>Cada parte del código tiene su color:</p>${LEGEND}
 <h2>Cómo se califica</h2>
 <ul><li><b>60 %: que imprima lo correcto.</b> Se compara tu salida con la de una solución de referencia en varias pruebas. Si fallan algunas, recibes la parte proporcional.</li>
 <li><b>40 %: eficiencia.</b> Si todas las pruebas pasan, se ejecuta tu código con entradas cada vez más grandes y se mide cómo crece el tiempo. Igual a la meta: 40. Un nivel peor (por ejemplo O(N²) cuando la meta es O(N)): 25. Dos niveles: 15. Tres o más: 5.</li>
