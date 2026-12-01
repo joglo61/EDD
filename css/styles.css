@@ -476,4 +476,42 @@ pre.drac,.lgrid,.legend,.edwrap,.hero-code{border:1px solid var(--sx-line)}
 @media (max-width:860px){.fcalc p{grid-template-columns:1fr;gap:2px}.lsum{padding:14px}}
 .fcalc .c{justify-self:start}
 .lsum h4 small{font-family:var(--font-mono);font-size:11px;font-weight:400;color:var(--faint);margin-left:8px;letter-spacing:0}
-.lsum + .lsum{margin-top:-24px}
+
+/* Tarjeta deslizable: ejecución / memoria */
+.lsum.cx{padding:16px 0 12px}
+.cx + .cx{margin-top:18px}
+.cx-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:0 20px 12px}
+.cx-head h4{margin:0}
+.cx-tabs{display:inline-flex;padding:3px;gap:2px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper)}
+.cx-tabs button{border:0;background:transparent;padding:5px 12px;font-size:13px;font-weight:500;color:var(--muted);border-radius:6px;box-shadow:none}
+.cx-tabs button small{font-family:var(--font-mono);font-size:10.5px;color:var(--faint);margin-left:4px}
+.cx-tabs button[aria-selected="true"]{background:var(--accent-soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
+.cx-tabs button:hover{background:var(--accent-soft)}
+.cx-track{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;transition:height .25s ease;align-items:flex-start;cursor:grab}
+.cx-track::-webkit-scrollbar{display:none}
+.cx-track.dragging{scroll-snap-type:none;cursor:grabbing;user-select:none}
+.cx-pane{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;padding:0 20px}
+.cx-sub{font-family:var(--font-mono);font-size:11px;color:var(--faint);margin:0 0 10px}
+.cx-foot{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 20px 0}
+.cx-dots{display:inline-flex;gap:6px}
+.cx-dots i{width:6px;height:6px;border-radius:99px;background:var(--line2);cursor:pointer;transition:width .2s,background .2s}
+.cx-dots i.on{width:18px;background:var(--ink)}
+.cx-hint{font-family:var(--font-mono);font-size:10.5px;color:var(--faint)}
+@media (prefers-reduced-motion:reduce){.cx-track,.cx-dots i{transition:none}}
+@media (max-width:860px){.cx-head,.cx-pane,.cx-foot{padding-left:14px;padding-right:14px}.lsum.cx{padding:14px 0 10px}}
+@media (max-width:860px){
+  .cx-pane .tbl{overflow:visible;border:0;background:transparent}
+  .cx-pane table,.cx-pane tbody{display:block;width:100%}
+  .cx-pane thead{display:none}
+  .cx-pane tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;padding:10px 12px;margin-bottom:8px;border:1px solid var(--line);border-radius:var(--r)}
+  .cx-pane td{display:block;padding:0;border:0;white-space:normal}
+  .cx-pane td[data-l="Qué hace"],.cx-pane td[data-l="Para qué"]{grid-column:1/-1}
+  .cx-pane td::before{content:attr(data-l);display:block;font-family:var(--font-mono);font-size:10px;color:var(--faint);margin-bottom:1px}
+}
+@media (max-width:860px){
+  .cx-pane tr{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px 10px;padding:8px 10px;margin-bottom:6px}
+  .cx-pane td[data-l="Qué hace"],.cx-pane td[data-l="Para qué"]{order:-1;font-size:14px;margin-bottom:4px}
+  .cx-pane td[data-l="Qué hace"]::before,.cx-pane td[data-l="Para qué"]::before{display:none}
+  .cx-pane td[data-l="Qué se guarda"]{grid-column:span 2}
+  .cx-pane td[data-l="Espacios"]{grid-column:span 2}
+}

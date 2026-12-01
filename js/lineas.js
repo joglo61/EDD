@@ -8,10 +8,62 @@ function calcHTML(x, F){
 function sumHTML(k){
   const t = SUMS[k], m = MEMS[k];
   if (!t) return '';
-  const tt = `<div class="lsum"><h4>Complejidad de ejecución <small>cuántas operaciones hace</small></h4><div class="tbl"><table><thead><tr><th>Líneas</th><th>Qué hace</th><th>Veces</th><th>Costo</th><th>Aporte</th></tr></thead><tbody>${t.rows.map(r => `<tr><td class="mono">${r[0]}</td><td>${r[1]}</td><td class="mono">${r[2]}</td><td class="mono">${r[3]}</td><td class="mono">${r[4]}</td></tr>`).join('')}</tbody></table></div>${calcHTML(t, 'T')}</div>`;
-  const mm = m ? `<div class="lsum"><h4>Complejidad de memoria <small>cuántos espacios ocupa</small></h4><div class="tbl"><table><thead><tr><th>Qué se guarda</th><th>Para qué</th><th>Espacios</th></tr></thead><tbody>${m.rows.map(r => `<tr><td class="mono">${r[0]}</td><td>${r[1]}</td><td class="mono">${r[2]}</td></tr>`).join('')}</tbody></table></div>${calcHTML(m, 'M')}</div>` : '';
-  return tt + mm;
+  const tp = `<div class="tbl"><table><thead><tr><th>Líneas</th><th>Qué hace</th><th>Veces</th><th>Costo</th><th>Aporte</th></tr></thead><tbody>${t.rows.map(r => `<tr><td class="mono" data-l="Líneas">${r[0]}</td><td data-l="Qué hace">${r[1]}</td><td class="mono" data-l="Veces">${r[2]}</td><td class="mono" data-l="Costo">${r[3]}</td><td class="mono" data-l="Aporte">${r[4]}</td></tr>`).join('')}</tbody></table></div>${calcHTML(t, 'T')}`;
+  const mp = m ? `<div class="tbl"><table><thead><tr><th>Qué se guarda</th><th>Para qué</th><th>Espacios</th></tr></thead><tbody>${m.rows.map(r => `<tr><td class="mono" data-l="Qué se guarda">${r[0]}</td><td data-l="Para qué">${r[1]}</td><td class="mono" data-l="Espacios">${r[2]}</td></tr>`).join('')}</tbody></table></div>${calcHTML(m, 'M')}` : '';
+  return `<div class="lsum cx"><div class="cx-head"><h4>Suma de complejidades</h4><div class="cx-tabs" role="tablist" aria-label="Tipo de complejidad"><button type="button" role="tab" aria-selected="true" data-i="0">Ejecución <small>T(N)</small></button><button type="button" role="tab" aria-selected="false" data-i="1" tabindex="-1">Memoria <small>M(N)</small></button></div></div>
+<div class="cx-track"><section class="cx-pane" role="tabpanel" aria-label="Complejidad de ejecución"><p class="cx-sub">Cuántas operaciones hace</p>${tp}</section><section class="cx-pane" role="tabpanel" aria-label="Complejidad de memoria"><p class="cx-sub">Cuántos espacios ocupa</p>${mp}</section></div>
+<div class="cx-foot"><span class="cx-dots" aria-hidden="true"><i class="on"></i><i></i></span><span class="cx-hint">Desliza para cambiar</span></div></div>`;
 }
+(function(){
+  const fit = (cx, i) => {
+    const tr = cx.querySelector('.cx-track'), pane = tr.children[i];
+    tr.style.height = pane.offsetHeight + 'px';
+    cx.querySelectorAll('.cx-tabs button').forEach((b, j) => { b.setAttribute('aria-selected', j === i); b.tabIndex = j === i ? 0 : -1; });
+    cx.querySelectorAll('.cx-dots i').forEach((d, j) => d.classList.toggle('on', j === i));
+    cx.dataset.i = i;
+  };
+  const go = (cx, i) => { const tr = cx.querySelector('.cx-track'); tr.scrollTo({left: i * tr.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); fit(cx, i); };
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.cx-tabs button'); if (b) { go(b.closest('.cx'), +b.dataset.i); return; }
+    const d = e.target.closest('.cx-dots i'); if (d) { const cx = d.closest('.cx'); go(cx, [...d.parentNode.children].indexOf(d)); }
+  });
+  document.addEventListener('keydown', e => {
+    const b = e.target.closest && e.target.closest('.cx-tabs button'); if (!b) return;
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault(); const cx = b.closest('.cx'); const i = e.key === 'ArrowRight' ? 1 : 0; go(cx, i); cx.querySelectorAll('.cx-tabs button')[i].focus();
+  });
+  let tm;
+  document.addEventListener('scroll', e => {
+    const tr = e.target; if (!tr.classList || !tr.classList.contains('cx-track') || tr.dataset.drag) return;
+    clearTimeout(tm); tm = setTimeout(() => { const i = Math.round(tr.scrollLeft / tr.clientWidth); const cx = tr.closest('.cx'); if (+cx.dataset.i !== i) fit(cx, i); }, 60);
+  }, true);
+  let drag = null;
+  document.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    const tr = e.target.closest('.cx-track'); if (!tr) return;
+    drag = {tr, x: e.clientX, left: tr.scrollLeft, moved: false};
+  });
+  document.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    if (!drag.moved && Math.abs(dx) < 6) return;
+    if (!drag.moved) { drag.moved = true; drag.tr.dataset.drag = 1; drag.tr.classList.add('dragging'); }
+    drag.tr.scrollLeft = drag.left - dx;
+  });
+  document.addEventListener('pointerup', e => {
+    if (!drag) return;
+    const {tr, moved, x} = drag; drag = null;
+    if (!moved) return;
+    tr.classList.remove('dragging'); delete tr.dataset.drag;
+    const cx = tr.closest('.cx'), cur = +cx.dataset.i || 0, dx = e.clientX - x;
+    go(cx, Math.abs(dx) > tr.clientWidth * 0.15 ? (dx < 0 ? 1 : 0) : cur);
+  });
+  const refit = () => document.querySelectorAll('.cx').forEach(cx => { const i = +cx.dataset.i || 0; const tr = cx.querySelector('.cx-track'); tr.scrollLeft = i * tr.clientWidth; fit(cx, i); });
+  window.addEventListener('resize', refit);
+  window.addEventListener('hashchange', () => setTimeout(refit, 50));
+  window.addEventListener('load', () => setTimeout(refit, 50));
+  new MutationObserver(() => { document.querySelectorAll('.cx:not([data-i])').forEach(cx => fit(cx, 0)); }).observe(document.body, {childList: true, subtree: true});
+})();
 function linesHTML(u){
   const ks = LINEMAP[u.id] || [];
   if (!ks.length) return '';
