@@ -641,3 +641,24 @@ details.concept pre.drac{margin:8px!important;border:0}
 .pans{margin:6px 0;font-size:14px}
 @media (max-width:700px){.pjump{display:none}.ptime{font-size:19px}.pconfirm{top:52px}.pnota{font-size:36px}}
 .pans b.ok{color:var(--good)}.pans b.no{color:var(--bad)}
+
+/* Retroalimentación del parcial */
+.fb-state{font-weight:600;margin:4px 0 10px}
+.fb{margin:10px 0;padding:10px 14px;border-radius:var(--r);border-left:3px solid var(--line2);background:var(--paper)}
+.fb-good{border-left-color:var(--good)}
+.fb-fix{border-left-color:var(--bad)}
+.fb-tip{border-left-color:var(--sx-k)}
+.fb-h{margin:0 0 6px;font-size:12.5px;font-family:var(--font-mono);color:var(--faint)}
+.fb-good .fb-h{color:var(--good)}.fb-fix .fb-h{color:var(--bad)}.fb-tip .fb-h{color:var(--sx-k)}
+.fb ul{margin:0;padding-left:20px}
+.fb li{margin:6px 0}
+.fb li pre.drac{margin:6px 0;font-size:13px}
+.fb .sk-cols{margin-top:8px}
+.ptopics{width:100%;border-collapse:collapse;font-size:14.5px}
+.ptopics td{padding:7px 10px;border-bottom:1px solid var(--line)}
+.ptopics td:nth-child(2){white-space:nowrap;font-family:var(--font-mono);font-size:13px}
+.ptopics td:last-child{width:30%}
+.ptopics .track{display:block;height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.ptopics .track span{display:block;height:100%;background:var(--good)}
+.ptopics tr.no .track span{background:var(--bad)}
+@media (max-width:700px){.ptopics td:last-child{display:none}}

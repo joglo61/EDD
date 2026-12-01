@@ -402,6 +402,58 @@ def analyze(spec, code):
             seen.add(key); out.append(it)
     out.sort(key=lambda x: x['line'])
     return {'syntax': None, 'items': out, 'est': best[0], 'notes': notes}
+
+def features(spec, code):
+    try:
+        tree = _ast.parse(code)
+    except SyntaxError:
+        return {'ok': False}
+    calls, attrs, imports, strs = set(), set(), set(), set()
+    nfor = nwhile = 0
+    brk = halving = twoptr = False
+    by = {}
+    funcs = {}
+    aug = 0
+    for n in _ast.walk(tree):
+        if isinstance(n, _ast.Call):
+            if isinstance(n.func, _ast.Name):
+                calls.add(n.func.id)
+            elif isinstance(n.func, _ast.Attribute):
+                attrs.add(n.func.attr)
+                if isinstance(n.func.value, _ast.Name):
+                    by.setdefault(n.func.value.id, set()).add(n.func.attr)
+                    if n.func.value.id in ('heapq', 'bisect', 'sys'):
+                        calls.add(n.func.attr)
+        elif isinstance(n, _ast.Import):
+            for a in n.names:
+                imports.add(a.name)
+        elif isinstance(n, _ast.ImportFrom):
+            imports.add(n.module or '')
+        elif isinstance(n, _ast.Constant) and isinstance(n.value, str):
+            strs.add(n.value)
+        elif isinstance(n, _ast.For):
+            nfor += 1
+        elif isinstance(n, _ast.While):
+            nwhile += 1
+            t = n.test
+            for c in _ast.walk(t):
+                if isinstance(c, _ast.Compare) and isinstance(c.left, _ast.Name) and len(c.comparators) == 1 and isinstance(c.comparators[0], _ast.Name) and isinstance(c.ops[0], (_ast.Lt, _ast.LtE)):
+                    twoptr = True
+        elif isinstance(n, _ast.Break):
+            brk = True
+        elif isinstance(n, _ast.BinOp) and isinstance(n.op, (_ast.FloorDiv, _ast.RShift)) and isinstance(n.right, _ast.Constant) and n.right.value == 2:
+            halving = True
+        elif isinstance(n, _ast.AugAssign):
+            aug += 1
+        elif isinstance(n, _ast.FunctionDef):
+            funcs[n.name] = len(n.args.args)
+        elif isinstance(n, _ast.Attribute) and isinstance(n.value, _ast.Name) and n.value.id == 'sys' and n.attr == 'stdin':
+            calls.add('sys.stdin')
+    stacks = [v for v, m in by.items() if 'append' in m and 'pop' in m]
+    lines = [l for l in code.split('\n') if l.strip() and not l.strip().startswith('#')]
+    return {'ok': True, 'calls': sorted(calls), 'attrs': sorted(attrs), 'imports': sorted(imports), 'strs': sorted(strs)[:40],
+            'nfor': nfor, 'nwhile': nwhile, 'brk': brk, 'halving': halving, 'twoptr': twoptr, 'aug': aug,
+            'funcs': funcs, 'stacks': stacks, 'comments': sum(1 for l in code.split('\n') if '#' in l), 'lines': len(lines)}
 `;
 
 /* ---------- Interfaz ---------- */

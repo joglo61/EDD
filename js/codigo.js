@@ -73,13 +73,13 @@ async function gradeCore(c, code, status = () => {}, perfLine = () => {}, onTest
   let tests;
   try { tests = await pcall({cmd: 'correct', spec: specOf(c), code}, 20000); }
   catch (e){ if (e.message !== 'TIMEOUT') throw e; tests = null; }
-  if (!tests) return {score: 0, passed: 0, total: c.tests.length, msg: 'Con las entradas pequeñas el código no terminó en 20 s. Revisa si hay un ciclo infinito o si lee más input() del que hay.'};
+  if (!tests) return {score: 0, passed: 0, total: c.tests.length, timeout: true, msg: 'Con las entradas pequeñas el código no terminó en 20 s. Revisa si hay un ciclo infinito o si lee más input() del que hay.'};
   onTests(tests);
   const passed = tests.filter(t => t.ok).length, total = tests.length;
   if (passed < total){
     const score = Math.round(60 * passed / total);
-    const bad = tests.find(t => !t.ok);
-    return {score, passed, total, msg: `Pasa ${passed} de ${total} pruebas. La eficiencia se mide cuando todas pasan.`, err: bad.err};
+    const k = tests.findIndex(t => !t.ok), bad = tests[k];
+    return {score, passed, total, msg: `Pasa ${passed} de ${total} pruebas. La eficiencia se mide cuando todas pasan.`, err: bad.err, fail: {k, exp: bad.exp.slice(0, 2000), got: bad.got.slice(0, 2000), err: bad.err}};
   }
   const pts = []; let n = c.n0, timedOut = false, wrongAt = 0, errAt = '';
   while (n <= c.nlim){
@@ -96,6 +96,7 @@ async function gradeCore(c, code, status = () => {}, perfLine = () => {}, onTest
   let score, msg;
   if (wrongAt){
     score = Math.round(60 * total / (total + 1));
+    var bigFail = {n: wrongAt, err: errAt};
     msg = `Pasa las ${total} pruebas pequeñas, pero falla con una entrada aleatoria de N = ${fmtN(wrongAt)}.${errAt ? ' Error: ' + fixErr(errAt) : ' La salida no coincide.'} Revisa casos borde.`;
   } else {
     const g = pts.filter(p => p.tu >= 0.03).slice(-3);
@@ -108,6 +109,7 @@ async function gradeCore(c, code, status = () => {}, perfLine = () => {}, onTest
     else if (timedOut) rank = c.target + 2;
     else rank = c.target;
     rank = Math.min(rank, 3);
+    var rankOut = rank;
     const pts40 = effPts(rank - c.target);
     score = 60 + pts40;
     msg = `<b>Imprime lo correcto</b> en las ${total} pruebas y en las entradas grandes. `;
@@ -119,7 +121,7 @@ async function gradeCore(c, code, status = () => {}, perfLine = () => {}, onTest
       else if (timedOut) msg += ` Con N = ${fmtN(n)} ya tarda más de 15 s.`;
     }
   }
-  return {score, passed, total, msg};
+  return {score, passed, total, msg, big: typeof bigFail === 'object' ? bigFail : null, rank: typeof rankOut === 'number' ? rankOut : null};
 }
 function retoCard(u){
   const r = CODE.P.find(c => c.unit === u.id);
