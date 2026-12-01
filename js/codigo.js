@@ -6,7 +6,7 @@ const PYSRC = [
   new URL('pyodide/', location.href).href
 ];
 const WSRC = `const SRC = ${JSON.stringify(PYSRC)};
-const H = ${JSON.stringify(CODE.H)};
+const H = ${JSON.stringify(CODE.H + (typeof PYHELP === 'string' ? PYHELP : ''))};
 let py;
 const tmo = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('TIMEOUT')), ms))]);
 const ready = (async () => {
@@ -47,7 +47,7 @@ function pcall(msg, ms){
   }
   return new Promise((res, rej) => { const id = ++pwid; ppend[id] = {res, rej, t: setTimeout(pkill, ms)}; PW.postMessage({...msg, id}); });
 }
-const specOf = c => ({mode: c.mode, fname: c.fname, tests: c.tests, ref: c.ref, gen: c.gen});
+const specOf = c => ({mode: c.mode, fname: c.fname, tests: c.tests, ref: c.ref, gen: c.gen, cases: !!(typeof NEEDS === 'object' && NEEDS[c.id] && NEEDS[c.id].cases)});
 const RANKS = ['O(log N) o mejor', 'O(N) u O(N log N)', 'O(N²)', 'O(N³) o peor'];
 const rankOf = e => e < 0.5 ? 0 : e < 1.55 ? 1 : e < 3.3 ? 2 : 3;
 const effPts = d => d <= 0 ? 40 : d === 1 ? 25 : d === 2 ? 15 : 5;
@@ -102,8 +102,10 @@ function renderCode(c, host){
   <div class="stmt">${c.stmt}</div>
   <div class="ex"><div><p>Ejemplo de entrada</p><pre>${esc(c.example_in)}</pre></div><div><p>Ejemplo de salida</p><pre>${esc(c.example_out)}</pre></div></div>
   <span class="goal">Meta: ${c.tlabel}</span>
+  ${needsHTML(c)}
   <div class="edwrap" id="edbox"></div>
-  <div class="erow"><button class="primary" id="bGrade">Calificar</button><button id="bRun">Probar con el ejemplo</button><button id="bHint">Ver pista 1 de ${c.hints.length}</button><button id="bSol">Ver solución</button><button id="bReset">Restablecer</button></div>
+  <div class="erow"><button class="primary" id="bGrade">Calificar</button><button id="bRun">Probar con el ejemplo</button><button id="bStuck" class="stuck-btn" aria-expanded="false">Estoy atascado</button><button id="bHint">Ver pista 1 de ${c.hints.length}</button><button id="bSol">Ver solución</button><button id="bReset">Restablecer</button></div>
+  <div class="stuck" id="stuck" hidden><p class="stuck-q">¿Dónde te atascaste?</p><div class="stuck-opts">${STUCK.map(([k, t]) => `<button type="button" data-k="${k}">${t}</button>`).join('')}</div><div id="stuckOut" aria-live="polite"></div></div>
   <div id="hints"></div>
   <div class="status" id="st" aria-live="polite"></div>
   <div id="res"></div>
@@ -111,6 +113,8 @@ function renderCode(c, host){
   ${inline ? '' : `<div class="row" style="margin-top:22px">${c.unit ? `<a class="btn" href="#${c.unit}">Volver a la unidad ${c.unit.slice(1)}</a>` : ''}${i > 0 ? `<a class="btn" href="#${grp[i - 1].id}">${c.unit ? 'Versión anterior' : 'Anterior'}</a>` : ''}<a class="btn" href="#codigo">Todos los problemas</a>${i < grp.length - 1 ? `<a class="btn" href="#${grp[i + 1].id}">${c.unit ? 'Siguiente versión' : 'Siguiente'}</a>` : ''}</div></div>`}`;
   const st = document.getElementById('st'), res = document.getElementById('res');
   const ed = EDDEditor(document.getElementById('edbox'), {doc: draft, label: 'Tu solución en Python', onChange: v => store.set(key, v)});
+  const needs = setupNeeds(c, ed);
+  const nd = NEEDS[c.id] || {con: [], edge: '', tgt: [1, 0]};
   let shown = 0;
   const bHint = document.getElementById('bHint');
   bHint.onclick = () => {
@@ -133,6 +137,79 @@ function renderCode(c, host){
     if (e.message === 'LOAD') return 'No se pudo cargar Python en este navegador. Revisa tu conexión y recarga la página.';
     return 'Error interno: ' + esc(e.message);
   };
+  const bStuck = document.getElementById('bStuck'), stuck = document.getElementById('stuck'), sOut = document.getElementById('stuckOut');
+  bStuck.onclick = () => { stuck.hidden = !stuck.hidden; bStuck.setAttribute('aria-expanded', !stuck.hidden); if (!stuck.hidden) stuck.scrollIntoView({behavior: 'smooth', block: 'nearest'}); };
+  const sBtns = [...stuck.querySelectorAll('.stuck-opts button')];
+  const runTests = async () => { await boot(); st.textContent = 'Revisando tu código con las pruebas pequeñas…'; return pcall({cmd: 'correct', spec: specOf(c), code: ed.value}, 20000); };
+  const SK = {
+    start: async () => {
+      const nv = needs(), plan = (nv.v.plan || '').trim();
+      return `<ol class="sk-steps">
+<li><b>Escribe qué necesita el código.</b> ${nv.n >= 5 ? 'Ya llenaste las 5 partes de «Antes de programar». Bien.' : `Llevas ${nv.n} de 5 en «Antes de programar». <button type="button" class="link" data-act="needs">Ir a llenarlo</button>`}</li>
+<li><b>Resuelve el ejemplo a mano, en papel.</b> Con esta entrada debe salir <code>${esc(c.example_out.split('\n')[0])}</code>${c.example_out.includes('\n') ? '…' : ''}. Fíjate qué operaciones hiciste tú: esas son las que el código debe repetir.</li>
+<li><b>Convierte tu plan en comentarios.</b> Cada paso es un <code>#</code> en el código; después llenas cada uno. ${plan ? '<button type="button" class="link" data-act="plan">Poner mi plan como comentarios en el editor</button>' : 'Primero escribe el plan en «Antes de programar».'}</li>
+<li><b>El código inicial ya lee la entrada.</b> Tu trabajo empieza después de esas líneas.</li>
+<li><b>Ideas que sirven aquí:</b></li></ol>${conceptCards(nd.con, false)}<p class="sk-more">Si sigues sin idea, abre la pista 1.</p>`;
+    },
+    error: async () => {
+      const tests = await runTests();
+      const bad = tests.find(t => t.err);
+      if (!bad) return `<p class="sk-ok">Tu código no lanza errores con las ${tests.length} pruebas pequeñas.</p><p>${tests.every(t => t.ok) ? 'Y además todas dan la salida correcta. Prueba «Calificar» para medir la eficiencia.' : 'Pero alguna salida no coincide: usa «La salida no es la esperada».'}</p>`;
+      const k = tests.indexOf(bad), inp = c.tests[k];
+      return `${errBlock(bad.err, ed.value)}<p class="sk-case">Ocurrió con la prueba ${k + 1}${c.mode === 'stdin' ? `, cuya entrada es:` : '.'}</p>${c.mode === 'stdin' ? `<pre class="sk-in">${esc(inp.length > 240 ? inp.slice(0, 240) + '…' : inp)}</pre>` : ''}`;
+    },
+    wrong: async () => {
+      const tests = await runTests();
+      const k = tests.findIndex(t => !t.ok);
+      if (k < 0) return `<p class="sk-ok">Las ${tests.length} pruebas pequeñas dan la salida correcta.</p><p>Si «Calificar» falla con entradas grandes, revisa los casos especiales:</p><p class="sk-edge">${nd.edge}</p>`;
+      const t = tests[k];
+      if (t.err) return `<p>La prueba ${k + 1} no llega a imprimir todo porque hay un error:</p>${errBlock(t.err, ed.value)}`;
+      const E = t.exp.trimEnd().split('\n'), G = t.got.trimEnd().split('\n');
+      let d = 0; while (d < E.length && d < G.length && E[d].trim() === G[d].trim()) d++;
+      const inp = c.tests[k];
+      const why = !t.got.trim() ? 'Tu código no imprimió nada. ¿Falta el print() o quedó dentro de un if que nunca se cumple?'
+        : G.length > E.length && d >= E.length ? `Imprimes ${G.length} líneas y se esperaban ${E.length}. ¿Hay un print() de más o dentro del ciclo cuando debería ir fuera?`
+        : G.length < E.length && d >= G.length ? `Imprimes ${G.length} líneas y se esperaban ${E.length}. ¿Falta procesar algún caso u operación?`
+        : `La primera diferencia está en la línea ${d + 1} de la salida: se esperaba <code>${esc(E[d] ?? '')}</code> y tu código imprimió <code>${esc(G[d] ?? '')}</code>.`;
+      return `<p><b>Prueba ${k + 1}.</b> ${why}</p><div class="sk-cols">${c.mode === 'stdin' ? `<div><p>Entrada</p><pre>${esc(inp.length > 240 ? inp.slice(0, 240) + '…' : inp)}</pre></div>` : `<div><p>Llamada</p><pre>${esc(c.fname + '(' + inp.slice(2, -2) + ')')}</pre></div>`}<div><p>Esperado</p><pre>${esc(t.exp) || '(nada)'}</pre></div><div><p>Tu salida</p><pre>${esc(t.got) || '(nada)'}</pre></div></div>
+<p><b>Cómo encontrarlo:</b> sigue esta entrada a mano con tu plan, línea por línea, anotando el valor de cada variable. Otra opción: agrega <code>print()</code> temporales para ver los valores y quítalos antes de calificar.</p><p><b>Casos especiales de este problema:</b> ${nd.edge}</p>`;
+    },
+    slow: async () => {
+      await boot(); st.textContent = 'Leyendo tu código…';
+      const r = await pcall({cmd: 'analyze', spec: specOf(c), code: ed.value}, 15000);
+      if (r.syntax) return `<p>Primero hay que corregir un error de escritura:</p>${errBlock(r.syntax, ed.value)}`;
+      const [k, l, ln] = r.est, [tk, tl] = nd.tgt, per = nd.cases ? ' por caso' : /por operación/.test(c.tlabel) ? ' en total' : '';
+      const tot = /por operación/.test(c.tlabel) ? ` <span class="sk-more">Con N operaciones, la meta equivale a ${fmtO(tk, tl)} en total.</span>` : '';
+      const verdict = k > tk ? `<p class="sk-bad">Tu código parece <b class="bad">${fmtO(k, l)}${per}</b> y la meta es <b>${c.tlabel}</b>. ${ln ? `Lo más costoso está en la línea ${ln}.` : ''}${tot}</p>`
+        : `<p class="sk-ok">Tu código parece <b>${fmtO(k, l)}${per}</b>: el mismo nivel de la meta (${c.tlabel}).${tot}</p>`;
+      const items = []; r.items.filter(x => x.kind !== 'log' || k <= tk).forEach(x => { const g = items.find(y => y.line === x.line); if (g){ g.msg += '<br>' + x.msg; if (x.kind === 'cost' || x.kind === 'loop') g.kind = x.kind; } else items.push({...x}); });
+      const list = items.length ? `<ul class="sk-items">${items.map(x => `<li class="${x.kind}"><span class="sk-ln">Línea ${x.line}</span>${code(lineOf(ed.value, x.line).trim())}<p>${x.msg}</p></li>`).join('')}</ul>` : (k > tk ? '<p>No encontré una línea concreta: revisa cuántas veces se repite cada ciclo.</p>' : '');
+      const notes = r.notes.length ? `<ul class="sk-notes">${r.notes.map(x => `<li>${x.line ? `Línea ${x.line}: ` : ''}${x.msg}</li>`).join('')}</ul>` : '';
+      return verdict + notes + list + `<p class="sk-more">Es una estimación leyendo el código. La medición real la hace «Calificar».${k > tk ? ' Para bajarla, mira «Repasar un concepto».' : ''}</p>`;
+    },
+    concept: async () => {
+      const rest = Object.keys(CONCEPTS).filter(k => !nd.con.includes(k));
+      return `<p class="sk-sub">Para este problema</p>${conceptCards(nd.con, true)}<p class="sk-sub">Otros del curso</p>${conceptCards(rest, false)}`;
+    },
+  };
+  sBtns.forEach(b => b.addEventListener('click', async () => {
+    sBtns.forEach(x => x.classList.toggle('on', x === b));
+    sBtns.forEach(x => x.disabled = true); busy(true);
+    sOut.innerHTML = '<p class="sk-wait">Revisando…</p>';
+    try { sOut.innerHTML = await SK[b.dataset.k](); st.textContent = ''; }
+    catch (e) { st.textContent = ''; sOut.innerHTML = `<p class="tfail">${fail(e)}</p>`; }
+    sBtns.forEach(x => x.disabled = false); busy(false);
+  }));
+  sOut.addEventListener('click', e => {
+    const a = e.target.closest('[data-act]'); if (!a) return;
+    if (a.dataset.act === 'needs'){ const nv = needs(); nv.open && nv.open(); const f = NEED_FIELDS.find(([k]) => !(nv.v[k] || '').trim()); const t = document.getElementById('nf-' + (f ? f[0] : 'in')); t.scrollIntoView({behavior: 'smooth', block: 'center'}); t.focus({preventScroll: true}); }
+    if (a.dataset.act === 'plan'){
+      const plan = (needs().v.plan || '').split(/\n+|(?=\b\d+[.)]\s)/).map(x => x.trim()).filter(Boolean);
+      const cur = ed.value.replace(/\s+$/, '');
+      ed.value = cur + '\n\n# Mi plan:\n' + plan.map(p => '# ' + p).join('\n') + '\n';
+      store.set(key, ed.value); a.textContent = 'Listo: quedó al final del código'; a.disabled = true;
+    }
+  });
   document.getElementById('bRun').onclick = async () => {
     busy(true); res.innerHTML = '';
     try {
