@@ -1,7 +1,7 @@
 import {EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection, dropCursor, rectangularSelection, crosshairCursor, highlightSpecialChars} from '@codemirror/view';
 import {EditorState} from '@codemirror/state';
 import {defaultKeymap, history, historyKeymap, indentWithTab} from '@codemirror/commands';
-import {closeBrackets, closeBracketsKeymap, autocompletion, completionKeymap} from '@codemirror/autocomplete';
+import {closeBrackets, closeBracketsKeymap} from '@codemirror/autocomplete';
 import {searchKeymap, highlightSelectionMatches} from '@codemirror/search';
 import {indentUnit, bracketMatching, indentOnInput, foldGutter, foldKeymap, syntaxHighlighting, HighlightStyle} from '@codemirror/language';
 import {python} from '@codemirror/lang-python';
@@ -51,10 +51,10 @@ window.EDDEditor = function(parent, opts){
         lineNumbers(), highlightActiveLineGutter(), foldGutter(), highlightSpecialChars(),
         history(), drawSelection(), dropCursor(), EditorState.allowMultipleSelections.of(true),
         indentOnInput(), indentUnit.of('    '), EditorState.tabSize.of(4),
-        syntaxHighlighting(hs), bracketMatching(), closeBrackets(), autocompletion(),
+        syntaxHighlighting(hs), bracketMatching(), closeBrackets(),
         rectangularSelection(), crosshairCursor(), highlightActiveLine(), highlightSelectionMatches(),
         indentationMarkers({markerType: 'fullScope', thickness: 1, colors: {light: 'var(--sx-line)', dark: 'var(--sx-line)', activeLight: 'var(--sx-ln)', activeDark: 'var(--sx-ln)'}}),
-        keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, ...foldKeymap, ...completionKeymap, ...searchKeymap, indentWithTab]),
+        keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, ...foldKeymap, ...searchKeymap, indentWithTab]),
         python(), theme,
         EditorView.contentAttributes.of({'aria-label': opts.label || 'Editor de código', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false'}),
         EditorView.updateListener.of(u => { if (u.docChanged && opts.onChange) opts.onChange(u.state.doc.toString()); }),
