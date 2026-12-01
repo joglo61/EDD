@@ -115,13 +115,41 @@ function renderCode(c, host){
   sync();
   ed.addEventListener('input', () => { store.set(key, ed.value); sync(); });
   ed.addEventListener('scroll', () => { edhl.scrollTop = ed.scrollTop; edhl.scrollLeft = ed.scrollLeft; });
+  const IND = 4;
+  const put = (from, to, txt) => {
+    ed.focus(); ed.setSelectionRange(from, to);
+    if (!document.execCommand('insertText', false, txt)) ed.setRangeText(txt, from, to, 'end');
+    store.set(key, ed.value); sync();
+  };
   ed.addEventListener('keydown', e => {
     const a = ed.selectionStart, b = ed.selectionEnd, val = ed.value;
-    if (e.key === 'Tab'){ e.preventDefault(); ed.setRangeText('    ', a, b, 'end'); store.set(key, ed.value); sync(); }
-    else if (e.key === 'Enter'){
-      const ls = val.lastIndexOf('\n', a - 1) + 1, line = val.slice(ls, a);
-      let ind = line.match(/^ */)[0]; if (/:\s*$/.test(line)) ind += '    ';
-      e.preventDefault(); ed.setRangeText('\n' + ind, a, b, 'end'); store.set(key, ed.value); sync();
+    const ls = val.lastIndexOf('\n', a - 1) + 1, before = val.slice(ls, a);
+    const inLead = /^ *$/.test(before);
+    const plain = !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey;
+    if (e.key === 'Tab'){
+      e.preventDefault();
+      const multi = val.slice(a, b).includes('\n');
+      if (e.shiftKey || multi){
+        const le = val.indexOf('\n', b - (b > a && val[b - 1] === '\n' ? 1 : 0)); const end = le < 0 ? val.length : le;
+        const lines = val.slice(ls, end).split('\n');
+        const out = lines.map(l => e.shiftKey ? l.replace(new RegExp('^ {1,' + IND + '}'), '') : ' '.repeat(IND) + l).join('\n');
+        put(ls, end, out); ed.setSelectionRange(ls, ls + out.length);
+      } else put(a, b, ' '.repeat(IND - before.length % IND));
+    }
+    else if (e.key === 'Backspace' && a === b && plain && inLead && before.length){
+      e.preventDefault(); const n = before.length % IND || IND; put(a - n, a, '');
+    }
+    else if (e.key === 'Delete' && a === b && plain && inLead){
+      const m = val.slice(a).match(/^ +/); if (!m) return;
+      e.preventDefault(); const n = Math.min(m[0].length, IND - before.length % IND); put(a, a + n, '');
+    }
+    else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && a === b && plain && inLead){
+      if (e.key === 'ArrowLeft' && before.length){ e.preventDefault(); const p = a - (before.length % IND || IND); ed.setSelectionRange(p, p); }
+      else if (e.key === 'ArrowRight'){ const m = val.slice(a).match(/^ +/); if (m){ e.preventDefault(); const p = a + Math.min(m[0].length, IND - before.length % IND); ed.setSelectionRange(p, p); } }
+    }
+    else if (e.key === 'Enter' && plain){
+      let ind = before.match(/^ */)[0]; if (/:\s*$/.test(val.slice(ls, a))) ind += ' '.repeat(IND);
+      e.preventDefault(); put(a, b, '\n' + ind);
     }
   });
   let shown = 0;

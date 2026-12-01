@@ -63,6 +63,6 @@ function hl(src){
     else out += e(t);
     if (!/^\s+$/.test(t)) prev = t;
   }
-  return out;
+  return out.replace(/^(?: {4}|\t)+/gm, m => m.match(/ {4}|\t/g).map(g => `<span class="ig">${g}</span>`).join(''));
 }
 const LEGEND = `<div class="legend" aria-label="Qué significa cada color"><span><b class="x-k">def if for</b> palabras reservadas</span><span><b class="x-f">busqueda()</b> funciones que defines o llamas</span><span><b class="x-b">print len deque</b> funciones y tipos de Python</span><span><b class="x-s">'texto'</b> textos</span><span><b class="x-n">42 True None</b> números y constantes</span><span><b class="x-o">= + &lt; //</b> operadores</span><span><b class="x-p">self</b> el objeto actual</span><span><b class="x-c"># nota</b> comentarios</span></div>`;

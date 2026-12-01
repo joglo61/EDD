@@ -525,3 +525,6 @@ pre.drac,.lgrid,.legend,.edwrap,.hero-code{border:1px solid var(--sx-line)}
 .qhint[hidden]{display:none}
 .qhint > p{margin:0 0 8px;font-family:var(--font-mono);font-size:11px;color:var(--faint)}
 .qhint pre.drac{margin:0;font-size:12.5px}
+
+/* Guías de sangría (cada nivel = 4 espacios) */
+.ig{box-shadow:inset 1px 0 0 color-mix(in srgb,var(--sx-ln) 55%,transparent)}
