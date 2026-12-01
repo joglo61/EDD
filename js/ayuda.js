@@ -221,16 +221,16 @@ H[0]                     # ver el menor sin sacarlo: O(1)
 heapq.heapify(L)         # convierte una lista en montículo: O(N)
 # Para el MAYOR: guardar -x y negar al sacar
 # Para desempatar: tuplas (prioridad, orden_de_llegada, dato)`},
-  lectura: {t: 'Leer la entrada', c: `import sys
+  lectura: {t: 'Leer la entrada', c: `# Una línea con varios números:
+A = list(map(int, input().split()))   # "3 1 4" → [3, 1, 4]
 # Operaciones hasta un centinela:
-for linea in sys.stdin:
-    op = linea.split()        # "I 342" → ['I', '342']
+while True:
+    op = input().split()      # "I 342" → ['I', '342']
     if op[0] == 'E':
         break
-# Muchos números: leer todo de una vez y avanzar con un índice
-d = sys.stdin.read().split()
-N, Q = int(d[0]), int(d[1])
-A = list(map(int, d[2:2 + N]))
+# Q consultas, una por línea:
+for _ in range(Q):
+    x = int(input())
 # int(input()) con una línea que tiene varios números da ValueError`},
 };
 

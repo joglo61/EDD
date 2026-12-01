@@ -173,7 +173,6 @@ const SEEN = {
   deque: f => f.calls.includes('deque') || f.attrs.includes('popleft'),
   monotona: f => f.stacks.length > 0 && f.nwhile > 0,
   heap: f => f.imports.includes('heapq') || f.calls.some(x => x.startsWith('heap')),
-  lectura: f => f.calls.includes('sys.stdin'),
 };
 const SEEN_TXT = {
   binaria: 'Usas búsqueda binaria (partir el rango a la mitad), la idea clave de este problema.',
@@ -186,7 +185,6 @@ const SEEN_TXT = {
   deque: 'Usas deque, que saca y mete por los dos extremos en O(1).',
   monotona: 'Usas un while que saca de la pila mientras se cumple la condición: es el patrón de pila monótona.',
   heap: 'Usas heapq (montículo), la estructura indicada para este problema.',
-  lectura: 'Lees la entrada con sys.stdin, que es rápido para entradas grandes.',
 };
 function codeFeedback(c, src, r){
   const nd = NEEDS[c.id] || {con: [], edge: '', tgt: [1, 0]};
@@ -202,8 +200,7 @@ function codeFeedback(c, src, r){
     if (ft){
       if (ft.lines >= 2) good.push('Python válido: no hay errores de escritura.');
       if (c.mode === 'stdin'){
-        if (ft.calls.includes('sys.stdin') && nd.con.includes('lectura')) {}
-        else if (ft.calls.includes('input') || ft.calls.includes('sys.stdin')) good.push('Lees la entrada' + (ft.attrs.includes('split') && (ft.calls.includes('map') || ft.calls.includes('int')) ? ' y conviertes los números con int().' : '.'));
+        if (ft.calls.includes('input')) good.push('Lees la entrada' + (ft.attrs.includes('split') && (ft.calls.includes('map') || ft.calls.includes('int')) ? ' y conviertes los números con int().' : '.'));
       } else if (ft.funcs[c.fname] !== undefined){
         const want = ((c.ref.match(new RegExp('def ' + c.fname + '\\(([^)]*)\\)')) || [])[1] || '').split(',').filter(x => x.trim()).length;
         good.push(`Definiste ${c.fname}()` + (ft.funcs[c.fname] === want ? ` con los ${want} parámetros que pide el enunciado.` : '.'));
@@ -211,12 +208,11 @@ function codeFeedback(c, src, r){
       if (stopper && ft.strs.includes(stopper)) good.push(`Paras la lectura en «${stopper}», como pide el enunciado.`);
       if (nd.cases && /for\s+\w+\s+in\s+range\(\s*\w+\s*\)/.test(src)) good.push('Recorres los casos uno por uno.');
       nd.con.filter(k => k !== 'lectura' && SEEN[k] && SEEN[k](ft)).forEach(k => good.push(SEEN_TXT[k]));
-      if (nd.con.includes('lectura') && SEEN.lectura(ft)) good.push(SEEN_TXT.lectura);
       if (ft.brk && !stopper) good.push('Usas break para parar en cuanto tienes la respuesta.');
       if (ft.comments > 0) good.push('Dejaste comentarios con tu idea: en el parcial eso ayuda a que entiendan tu enfoque.');
     }
     if (!ft){
-      if (/input\(|sys\.stdin/.test(src)) good.push('Empezaste por leer la entrada, que es lo primero.');
+      if (/input\(/.test(src)) good.push('Empezaste por leer la entrada, que es lo primero.');
       if (/\bdef\s+/.test(src) && c.mode === 'func') good.push(`Empezaste a definir ${c.fname}().`);
       const re = {bisect: /bisect/, heap: /heapq/, deque: /deque/, pila: /\.append\([\s\S]*\.pop\(\s*\)/};
       nd.con.filter(k => re[k] && re[k].test(src)).forEach(k => good.push(SEEN_TXT[k]));
@@ -254,7 +250,6 @@ function codeFeedback(c, src, r){
     tips.push(`<b>Una idea para resolverlo${slow ? ' dentro de la meta' : ''}:</b> ${c.hints.slice(1).join(' ')}`);
   }
   if (!blank && (r.passed < r.total || r.big)) tips.push(`<b>Casos especiales para probar a mano:</b> ${nd.edge}`);
-  if (ft && nd.con.includes('lectura') && ft.calls.includes('input') && !ft.calls.includes('sys.stdin') && ft.nfor + ft.nwhile > 0 && slow) tips.push('Con hasta ' + fmtN(c.nmax) + ' datos, leer con <code>sys.stdin</code> (o todo de una vez con <code>sys.stdin.read().split()</code>) es mucho más rápido que llamar input() en cada vuelta.');
   if (ft && ft.comments === 0 && ft.lines >= 3 && r.score < 100) tips.push('En el parcial, escribe en un comentario la idea y la complejidad (ej. <code># recorro una vez guardando el máximo: O(N)</code>). Si el código tiene un error, el enfoque igual se puede evaluar.');
   if (r.score === 100) tips.push('Está completo. Compáralo con la forma de abajo: si la tuya es distinta, también es válida mientras dé lo correcto y cumpla la meta.');
   const cards = (blank || r.score < 100) && nd.con.length ? `<p class="sk-sub">Conceptos de este problema</p>${conceptCards(nd.con, false)}` : '';
