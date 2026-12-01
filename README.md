@@ -13,6 +13,7 @@ js/utils.js         utilidades, progreso y resaltado de código
 js/contenido.js     teoría de las unidades, resumen e inicio
 js/quiz.js          quices y simulacro
 js/simuladores.js   simuladores de la teoría
+js/ejemplos.js      ejemplos interactivos por tema
 js/lineas.js        código explicado línea a línea
 js/practica.js      Nivel 1 y Nivel 2
 js/editor.js        editor de código (CodeMirror 6 empaquetado; fuente en tools/editor-src.js)

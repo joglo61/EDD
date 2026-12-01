@@ -662,3 +662,35 @@ details.concept pre.drac{margin:8px!important;border:0}
 .ptopics .track span{display:block;height:100%;background:var(--good)}
 .ptopics tr.no .track span{background:var(--bad)}
 @media (max-width:700px){.ptopics td:last-child{display:none}}
+
+/* ===== Ejemplos interactivos ===== */
+.lab .row + .row{margin-top:8px}
+.lab label.inl{display:inline-flex;gap:6px;align-items:center;font-size:15px;color:var(--muted)}
+.lab label.inl.wide{flex:1;min-width:240px}
+.lab label.inl.wide input[type=range]{flex:1;accent-color:var(--accent)}
+.lab input.short{width:76px}
+.cells.ptrs{margin-top:30px}
+.cell em{position:absolute;top:-20px;left:0;right:0;text-align:center;font-style:normal;font-size:11px;font-weight:700;color:var(--accent);font-family:var(--font-mono)}
+.cell.mv{background:var(--marker-soft);border-style:dashed}
+.cell.off{background:transparent;color:var(--muted);border-color:var(--line2,var(--line))}
+#arCells .cell i{font-size:9.5px}
+.bars{display:grid;gap:10px;margin:14px 0 4px}
+.bar{display:grid;grid-template-columns:minmax(0,15rem) 1fr auto;gap:10px;align-items:center;font-size:14px}
+.bar > div{height:14px;background:var(--code-bg);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent-soft);border-right:2px solid var(--accent)}
+.bar i.win{background:var(--good-soft);border-right-color:var(--good)}
+.bar b{font-family:var(--font-mono);font-size:13px}
+.ll{display:flex;flex-wrap:wrap;align-items:center;gap:30px 0;margin:30px 0 24px}
+.ll .lk{padding:0 6px;color:var(--muted);font-size:18px}
+.ll .nd{position:relative;border:1.5px solid var(--ink);background:var(--accent-soft);padding:6px 8px;min-width:92px;display:grid;gap:1px;font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+.ll .nd b{font-size:16px;color:var(--ink)}
+.ll .nd.vis{background:var(--marker-soft);border-style:dashed}
+.ll .nd.hl{background:var(--marker);color:#13233f}
+.ll .nd.hl b,.ll .nd.hl span,.ll .nd.hl small{color:#13233f}
+.ll .nd em{position:absolute;top:-20px;left:0;font-style:normal;font-weight:700;color:var(--accent);font-size:11px}
+.ll .nd em.r{left:auto;right:0}
+.ll .nd s{position:absolute;top:4px;right:6px;text-decoration:none;font-weight:700;color:var(--accent)}
+.ll .nd i{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-style:normal;font-size:10.5px}
+@media (max-width:600px){.bar{grid-template-columns:1fr auto}.bar > div{grid-column:1 / -1;grid-row:2}}
+.ll .nd.hl i{color:var(--muted)}
+.jcirc{display:block;width:100%;max-width:340px;margin:8px auto 0}

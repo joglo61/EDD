@@ -46,6 +46,8 @@ ${tbl(['Caso','Qué cambia','Costo'],[
 ['Primer elemento','<code>size</code> y <code>dir</code> (dir aumenta en sizeOf(type))','[[O(1)]]'],
 ['Índice i en medio','Correr los de la derecha a la izquierda, o los de la izquierda a la derecha y cambiar <code>dir</code> (lo más eficiente)','[[O(N)]]']])}
 
+${LAB_ARR()}
+
 <h2>5. Tabla resumen</h2>
 ${tbl(['Estructura','Indexación','Modificación','Inserción','Borrado','Búsqueda'],[
 ['Arreglo homogéneo','[[O(1)]]','[[O(1)]]','[[O(N)]] si se pudiera','[[O(N)]] si se pudiera','[[O(N)]]'],
@@ -150,6 +152,8 @@ ${code(`while size(A) > 1:
 <p>N − 1 vueltas × (salto [[O(1)]] + borrado [[O(N)]]) → [[O(N²)]]. <b>Ya no depende de k.</b></p>
 <div class="note"><p>Con lista enlazada o cola se obtiene la misma [[O(N²)]]. Con árboles de segmentos, Fenwick o estadísticos de orden: [[O(N log N)]]. Con programación dinámica: [[O(N)]]. Con divide y vencerás: [[O(k log N)]].</p></div>
 
+${LAB_JOS()}
+
 <h2>7. Práctica en Python</h2>
 ${tbl(['Operación','list de Python','Costo'],[
 ['Definir','<code>a = []</code> · <code>b = [0] * 4</code>','[[O(1)]] · [[O(N)]]'],
@@ -195,6 +199,8 @@ ${code(`busquedaBinaria(X, e):
 ${tbl(['Vuelta','inicio','fin','medio','X[medio]','Acción'],[
 ['1','0','8','4','21','33 &gt; 21 → inicio = 5'],['2','5','8','6','33','Encontrado: retorna 6']])}
 <p>Traza sobre X = [3, 8, 12, 15, 21, 27, 33, 40, 48] buscando 33. Si no está, termina cuando inicio &gt; fin y retorna −1.</p>
+
+${LAB_BIN()}
 
 <h2>2. Los tres algoritmos O(N²)</h2>
 <h3>SelectSort</h3>
@@ -255,6 +261,8 @@ ${tbl(['Pasada','SelectSort','InsertSort','BubbleSort'],[
 <ul><li>Sin ordenar: N + M·N.</li><li>Ordenar + binaria: N + N·log₂N + M·log₂N.</li></ul>
 ${tbl(['N','M','Lineal','Ordenar + binaria','Gana'],[
 ['100','1','200','≈ 771','Lineal'],['100','10','1.100','≈ 830','Ordenar'],['100','50','5.100','≈ 1.097','Ordenar']])}
+
+${LAB_COST()}
 
 <h2>5. Práctica en Python</h2>
 <p>Lista ordenada: <code>a = [11, 13, 16, 16, 16, 24, 30, 30, 39, 45, 48, 67]</code>, índices 0 a 11. Con <code>from bisect import bisect_left, bisect_right</code>:</p>
@@ -345,6 +353,8 @@ ${tbl(['Caso','Pasos','Costo'],[
 <div class="note"><p>Borrar el último en [[O(1)]] requiere doble enlace. En una simple hay que recorrer para hallar el penúltimo.</p></div>
 ${tbl(['Estructura','Indexación','Inserción','Modificación','Borrado','Búsqueda'],[
 ['Lista enlazada','[[O(1)]] extremos; [[O(N)]] resto','[[O(1)]] extremos; [[O(N)]] resto','[[O(1)]] extremos; [[O(N)]] resto','[[O(1)]] extremos; [[O(N)]] resto','[[O(N)]]']])}
+
+${LAB_LL()}
 
 <h2>5. Colas, pilas y deques</h2>
 ${tbl(['Estructura','Política','push','pop','peek'],[
@@ -490,6 +500,8 @@ ${code(`# HeapSort: A = arreglo, B = montículo vacío
 for i = 0 to N-1: B.add(A[i])       # N · O(log N)
 for i = 0 to N-1: A[i] = B.pop()    # N · O(log N)`)}
 <p>f(N) = 2·N·log₂N → [[O(N log N)]].</p>
+
+${LAB_HS()}
 
 <h2>7. Ejemplo completo (montículo descendente)</h2>
 <p>Insertar 10, 23, 8, 37, 5, 41, 2 y sacar la cima dos veces. En el descendente, al bajar se elige el hijo <b>mayor</b>.</p>

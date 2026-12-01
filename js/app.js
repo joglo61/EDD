@@ -33,6 +33,7 @@ function route(){
     if (u.id === 'u04') initSort();
     if (u.id === 'u05') initQS();
     if (u.id === 'u06') initHeap();
+    initExamples(u.id);
   } else if (id === 'resumen'){
     v.innerHTML = `<div class="page">` + chips(SUMMARY()) + `<section class="quiz" id="quiz"></section></div>`;
     renderQuiz(examQuiz(), true);
