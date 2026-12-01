@@ -9,7 +9,7 @@ const NEED_FIELDS = [
   ['out', 'Salida', '¿Qué debe imprimir o devolver, y en qué formato?'],
   ['meta', 'Meta', '¿Qué tan rápido debe ser? ¿Qué complejidad descarta el tamaño máximo?'],
   ['edge', 'Casos especiales', '¿Qué entradas raras pueden romperlo? (vacío, uno solo, repetidos, empates…)'],
-  ['plan', 'Plan', 'Los pasos en palabras, sin código. ¿Qué estructura de datos usarás?'],
+  ['plan', 'Plan (opcional)', 'Si te sirve: los pasos en palabras, sin código. ¿Qué estructura de datos usarás?', true],
 ];
 
 /* tgt: complejidad total esperada [grado de N, factores log]; cases: el ciclo externo recorre casos independientes */
@@ -412,7 +412,7 @@ function needsHTML(c){
   <div class="needs-head"><h3>Antes de programar: ¿qué necesita el código?</h3><span class="needs-count" id="ncount"></span><button type="button" class="needs-tog" id="ntog" aria-expanded="true">Ocultar</button></div>
   <div class="needs-body" id="nbody">
   <p class="needs-sub">En el parcial lo primero es entender qué piden. Escríbelo con tus palabras antes de tocar el código; se guarda solo.</p>
-  ${NEED_FIELDS.map(([k, t, q]) => `<div class="nf"><label for="nf-${k}"><b>${t}</b><span>${q}</span></label><textarea id="nf-${k}" data-k="${k}" rows="2" spellcheck="true"></textarea><div class="nmodel" hidden><b>Análisis modelo</b><p>${nd[k]}</p></div></div>`).join('')}
+  ${NEED_FIELDS.map(([k, t, q, opt]) => `<div class="nf${opt ? ' opt' : ''}"><label for="nf-${k}"><b>${t}</b><span>${q}</span></label><textarea id="nf-${k}" data-k="${k}" rows="2" spellcheck="true"></textarea><div class="nmodel" hidden><b>Análisis modelo</b><p>${nd[k]}</p></div></div>`).join('')}
   <div class="needs-foot"><button type="button" id="bModel" disabled>Comparar con el análisis modelo</button><small id="nmsg"></small></div>
   </div></section>`;
 }
@@ -421,9 +421,10 @@ function setupNeeds(c, ed){
   const key = 'edd-needs-' + c.id, v = store.get(key, {});
   const box = document.getElementById('needs'), bM = document.getElementById('bModel'), msg = document.getElementById('nmsg'), cnt = document.getElementById('ncount');
   const grow = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; };
-  const count = () => NEED_FIELDS.filter(([k]) => (v[k] || '').trim().length >= 3).length;
+  const REQ = NEED_FIELDS.filter(f => !f[3]);
+  const count = () => REQ.filter(([k]) => (v[k] || '').trim().length >= 3).length;
   const upd = () => {
-    const n = count(); cnt.textContent = `${n} de ${NEED_FIELDS.length}`; cnt.classList.toggle('done', n === NEED_FIELDS.length);
+    const n = count(); cnt.textContent = `${n} de ${REQ.length}`; cnt.classList.toggle('done', n === REQ.length);
     const open = box.classList.contains('show-model');
     bM.disabled = n < 3 && !open;
     msg.textContent = open ? 'Compara: ¿qué se te pasó? Corrige tu versión si hace falta.' : n < 3 ? 'Llena al menos 3 campos para comparar.' : '';
