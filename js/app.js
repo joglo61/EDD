@@ -11,6 +11,7 @@ function renderNav(){
     link('p1', 'N1', 'Nivel 1', '¿Qué imprime? Opciones', scoreBadge('p1')) +
     link('p2', 'N2', 'Nivel 2', 'Respuesta abierta', scoreBadge('p2')) +
     link('codigo', '{}', 'Código', 'Punto de código', '<span></span>') +
+    link('parcial', 'MP', 'Examen', 'Modo parcial', '<span></span>') +
     link('arboles', 'Á', 'Diseñador', 'Árboles binarios', '<span></span>');
   const ids = [...UNITS.map(u => u.id), 'final', 'p1', 'p2'];
   const passed = ids.filter(id => best(id) >= 80).length;
@@ -18,6 +19,7 @@ function renderNav(){
   document.getElementById('meter').innerHTML = ids.map(id => `<span class="${best(id) >= 80 ? 'on' : ''}"></span>`).join('');
 }
 function route(){
+  if (PTIMER){ clearInterval(PTIMER); PTIMER = null; }
   let id = location.hash.slice(1) || 'inicio';
   if (id === 'quiz'){ const q = document.getElementById('quiz'); if (q){ q.scrollIntoView({behavior:'smooth'}); history.replaceState(null, '', '#resumen'); return; } id = 'resumen'; }
   const v = document.getElementById('view');
@@ -43,6 +45,8 @@ function route(){
     v.innerHTML = `<div class="page">` + chips(CODIGO()) + `</div>`;
   } else if (CODE.P.some(c => c.id === id)){
     renderCode(CODE.P.find(c => c.id === id));
+  } else if (id === 'parcial'){
+    renderParcial();
   } else if (id === 'p1'){
     renderP1();
   } else if (id === 'p2'){

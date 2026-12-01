@@ -67,6 +67,60 @@ function fmtT(t){
   return Math.round(t / 31536000) + ' años';
 }
 const fixErr = e => esc(String(e).replace(/^line (\d+)/, 'línea $1'));
+/* Califica un código: 60 % salida correcta, 40 % eficiencia. Lo usan los retos y el modo parcial. */
+async function gradeCore(c, code, status = () => {}, perfLine = () => {}, onTests = () => {}){
+  status('Revisando que imprima lo correcto…');
+  let tests;
+  try { tests = await pcall({cmd: 'correct', spec: specOf(c), code}, 20000); }
+  catch (e){ if (e.message !== 'TIMEOUT') throw e; tests = null; }
+  if (!tests) return {score: 0, passed: 0, total: c.tests.length, msg: 'Con las entradas pequeñas el código no terminó en 20 s. Revisa si hay un ciclo infinito o si lee más input() del que hay.'};
+  onTests(tests);
+  const passed = tests.filter(t => t.ok).length, total = tests.length;
+  if (passed < total){
+    const score = Math.round(60 * passed / total);
+    const bad = tests.find(t => !t.ok);
+    return {score, passed, total, msg: `Pasa ${passed} de ${total} pruebas. La eficiencia se mide cuando todas pasan.`, err: bad.err};
+  }
+  const pts = []; let n = c.n0, timedOut = false, wrongAt = 0, errAt = '';
+  while (n <= c.nlim){
+    status(`Midiendo eficiencia con N = ${fmtN(n)}…`);
+    let r;
+    try { r = await pcall({cmd: 'perf', spec: specOf(c), code, n}, 15000); }
+    catch (e){ if (e.message !== 'TIMEOUT') throw e; timedOut = true; perfLine(`N = ${fmtN(n)}: más de 15 s, se detiene la medición`); break; }
+    if (!r.ok){ wrongAt = n; errAt = r.err || ''; break; }
+    pts.push(r);
+    perfLine(`N = ${fmtN(n)}: tu código ${fmtT(r.tu)}, referencia ${fmtT(r.tr)}`);
+    if (r.tu > 1.5) break;
+    n *= 2;
+  }
+  let score, msg;
+  if (wrongAt){
+    score = Math.round(60 * total / (total + 1));
+    msg = `Pasa las ${total} pruebas pequeñas, pero falla con una entrada aleatoria de N = ${fmtN(wrongAt)}.${errAt ? ' Error: ' + fixErr(errAt) : ' La salida no coincide.'} Revisa casos borde.`;
+  } else {
+    const g = pts.filter(p => p.tu >= 0.03).slice(-3);
+    let rank, e = null;
+    if (g.length >= 2){
+      e = slope(g);
+      const gr = pts.filter(p => p.tu >= 0.03 && p.tr >= 0.03).slice(-3);
+      if (c.target === 1 && gr.length >= 2) e = e - slope(gr, 'tr') + 1;
+      rank = rankOf(e); if (timedOut) rank = Math.max(rank, c.target + 1); }
+    else if (timedOut) rank = c.target + 2;
+    else rank = c.target;
+    rank = Math.min(rank, 3);
+    const pts40 = effPts(rank - c.target);
+    score = 60 + pts40;
+    msg = `<b>Imprime lo correcto</b> en las ${total} pruebas y en las entradas grandes. `;
+    if (rank <= c.target) msg += `Crecimiento medido: ${RANKS[c.target]}, el mismo nivel de la meta (${c.tlabel}). Eficiencia ${pts40} de 40.`;
+    else {
+      msg += `Complejidad estimada: ${RANKS[rank]}${e !== null && Math.abs(e - rank) <= 0.6 ? ` (el tiempo crece como N^${e.toFixed(1).replace('.', ',')})` : ''}. La meta es ${c.tlabel}. Eficiencia ${pts40} de 40.`;
+      const last = pts[pts.length - 1];
+      if (e !== null && last){ const t = last.tu * Math.pow(c.nmax / last.n, Math.min(e, Math.max(rank, 1))); msg += ` Con N = ${fmtN(c.nmax)} (máximo del enunciado) tardaría unos ${fmtT(t)}.`; }
+      else if (timedOut) msg += ` Con N = ${fmtN(n)} ya tarda más de 15 s.`;
+    }
+  }
+  return {score, passed, total, msg};
+}
 function retoCard(u){
   const r = CODE.P.find(c => c.unit === u.id);
   if (!r) return '';
@@ -222,73 +276,20 @@ ${plan ? '<li><b>Convierte tu plan en comentarios.</b> Cada paso es un <code>#</
   };
   document.getElementById('bGrade').onclick = async () => {
     busy(true); res.innerHTML = '';
-    const code = ed.value;
     try {
-      await boot(); st.textContent = 'Revisando que imprima lo correcto…';
-      let tests;
-      try { tests = await pcall({cmd: 'correct', spec: specOf(c), code}, 20000); }
-      catch (e){ if (e.message !== 'TIMEOUT') throw e; tests = null; }
-      if (!tests){
-        st.textContent = 'Calificación: 0 %';
-        res.innerHTML = `<div class="verdict"><div class="big">0 %</div><div class="bar"><span style="width:0"></span></div><p>Con las entradas pequeñas tu código no terminó en 20 s. Revisa si hay un ciclo infinito o si lee más input() del que hay.</p></div>`;
-        saveBest(c.id, 0); renderNav(); busy(false); return;
-      }
-      const passed = tests.filter(t => t.ok).length, total = tests.length;
-      let html = `<div class="tests">${tests.map((t, k) => `<span class="tchip ${t.ok ? '' : 'no'}">Prueba ${k + 1} ${t.ok ? '✓' : '✗'}</span>`).join('')}</div>`;
-      const bad = tests.map((t, k) => ({...t, k})).filter(t => !t.ok)[0];
-      if (bad){
-        const inp = c.tests[bad.k];
-        html += `<div class="tfail"><b>Prueba ${bad.k + 1}</b><div class="cols"><div><p>Entrada</p><pre>${esc(inp.length > 300 ? inp.slice(0, 300) + '…' : inp)}</pre></div><div><p>Esperado</p><pre>${esc(bad.exp)}</pre></div><div><p>Tu salida</p><pre>${esc(bad.got) || '(nada)'}</pre></div></div>${bad.err ? `<pre class="err">${fixErr(bad.err)}</pre>` : ''}</div>`;
-        const score = Math.round(60 * passed / total);
-        html += `<div class="verdict"><div class="big">${score} %</div><div class="bar"><span style="width:${score}%"></span></div><p>Pasa ${passed} de ${total} pruebas. La eficiencia se mide cuando todas pasan.</p></div>`;
-        res.innerHTML = html; st.textContent = `Calificación: ${score} %`;
-        saveBest(c.id, score); renderNav(); busy(false); return;
-      }
-      html += `<div class="perf" id="perf"></div>`;
-      res.innerHTML = html;
-      const perfBox = document.getElementById('perf');
-      const pts = []; let n = c.n0, timedOut = false, wrongAt = 0, errAt = '';
-      while (n <= c.nlim){
-        st.textContent = `Midiendo eficiencia con N = ${fmtN(n)}…`;
-        let r;
-        try { r = await pcall({cmd: 'perf', spec: specOf(c), code, n}, 15000); }
-        catch (e){ if (e.message !== 'TIMEOUT') throw e; timedOut = true; perfBox.insertAdjacentHTML('beforeend', `<div>N = ${fmtN(n)}: más de 15 s, se detiene la medición</div>`); break; }
-        if (!r.ok){ wrongAt = n; errAt = r.err || ''; break; }
-        pts.push(r);
-        perfBox.insertAdjacentHTML('beforeend', `<div>N = ${fmtN(n)}: tu código ${fmtT(r.tu)}, referencia ${fmtT(r.tr)}</div>`);
-        if (r.tu > 1.5) break;
-        n *= 2;
-      }
-      let score, msg;
-      if (wrongAt){
-        score = Math.round(60 * total / (total + 1));
-        msg = `Pasa las ${total} pruebas pequeñas, pero falla con una entrada aleatoria de N = ${fmtN(wrongAt)}.${errAt ? ' Error: ' + fixErr(errAt) : ' La salida no coincide.'} Revisa casos borde.`;
-      } else {
-        const g = pts.filter(p => p.tu >= 0.03).slice(-3);
-        let rank, e = null;
-        if (g.length >= 2){
-          e = slope(g);
-          const gr = pts.filter(p => p.tu >= 0.03 && p.tr >= 0.03).slice(-3);
-          if (c.target === 1 && gr.length >= 2) e = e - slope(gr, 'tr') + 1;
-          rank = rankOf(e); if (timedOut) rank = Math.max(rank, c.target + 1); }
-        else if (timedOut) rank = c.target + 2;
-        else rank = c.target;
-        rank = Math.min(rank, 3);
-        const pts40 = effPts(rank - c.target);
-        score = 60 + pts40;
-        msg = `<b>Imprime lo correcto</b> en las ${total} pruebas y en las entradas grandes. `;
-        if (rank <= c.target) msg += `Crecimiento medido: ${RANKS[c.target]}, el mismo nivel de la meta (${c.tlabel}). Eficiencia ${pts40} de 40.`;
-        else {
-          msg += `Complejidad estimada: ${RANKS[rank]}${e !== null && Math.abs(e - rank) <= 0.6 ? ` (el tiempo crece como N^${e.toFixed(1).replace('.', ',')})` : ''}. La meta es ${c.tlabel}. Eficiencia ${pts40} de 40.`;
-          const last = pts[pts.length - 1];
-          if (e !== null && last){ const t = last.tu * Math.pow(c.nmax / last.n, Math.min(e, Math.max(rank, 1))); msg += ` Con N = ${fmtN(c.nmax)} (máximo del enunciado) tardaría unos ${fmtT(t)}.`; }
-          else if (timedOut) msg += ` Con N = ${fmtN(n)} ya tarda más de 15 s.`;
-          msg += ' Abre las pistas para ver cómo bajarla.';
+      await boot();
+      const g = await gradeCore(c, ed.value, t => st.textContent = t, line => { let pb = document.getElementById('perf'); if (!pb){ res.insertAdjacentHTML('beforeend', '<div class="perf" id="perf"></div>'); pb = document.getElementById('perf'); } pb.insertAdjacentHTML('beforeend', `<div>${line}</div>`); }, tests => {
+        let html = `<div class="tests">${tests.map((t, k) => `<span class="tchip ${t.ok ? '' : 'no'}">Prueba ${k + 1} ${t.ok ? '✓' : '✗'}</span>`).join('')}</div>`;
+        const bad = tests.map((t, k) => ({...t, k})).filter(t => !t.ok)[0];
+        if (bad){
+          const inp = c.tests[bad.k];
+          html += `<div class="tfail"><b>Prueba ${bad.k + 1}</b><div class="cols"><div><p>Entrada</p><pre>${esc(inp.length > 300 ? inp.slice(0, 300) + '…' : inp)}</pre></div><div><p>Esperado</p><pre>${esc(bad.exp)}</pre></div><div><p>Tu salida</p><pre>${esc(bad.got) || '(nada)'}</pre></div></div>${bad.err ? `<pre class="err">${fixErr(bad.err)}</pre>` : ''}</div>`;
         }
-      }
-      res.insertAdjacentHTML('beforeend', `<div class="verdict"><div class="big">${score} %</div><div class="bar"><span style="width:${score}%"></span></div><p>${msg}</p></div>`);
-      st.textContent = `Calificación: ${score} %`;
-      saveBest(c.id, score); renderNav();
+        res.innerHTML = html;
+      });
+      res.insertAdjacentHTML('beforeend', `<div class="verdict"><div class="big">${g.score} %</div><div class="bar"><span style="width:${g.score}%"></span></div><p>${g.msg}</p></div>`);
+      st.textContent = `Calificación: ${g.score} %`;
+      saveBest(c.id, g.score); renderNav();
     } catch (e) { st.textContent = ''; res.insertAdjacentHTML('beforeend', `<p class="tfail">${fail(e)}</p>`); }
     busy(false);
   };

@@ -15,8 +15,11 @@ js/quiz.js          quices y simulacro
 js/simuladores.js   simuladores de la teoría
 js/lineas.js        código explicado línea a línea
 js/practica.js      Nivel 1 y Nivel 2
+js/editor.js        editor de código (CodeMirror 6 empaquetado; fuente en tools/editor-src.js)
+js/ayuda.js         Antes de programar, Estoy atascado y fichas de conceptos
 js/codigo.js        punto de código y juez de Python (Pyodide)
 js/arboles.js       diseñador de árboles binarios
+js/parcial.js       modo parcial: simulacro aleatorio con cronómetro y sin ayudas
 js/app.js           navegación y rutas
 pyodide/            copia de Python (Pyodide 0.26.4) de respaldo
 ```
