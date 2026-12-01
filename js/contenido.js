@@ -4,7 +4,7 @@ const UNITS = [
 id:'u02', num:'02', title:'Arreglos', short:'Arreglos estáticos',
 lead:'Un arreglo homogéneo indexa en [[O(1)]] porque sus elementos son del mismo tipo y están en memoria contigua. Insertar o borrar en medio cuesta [[O(N)]].',
 body: () => `
-<h2>1. Arreglos homogéneos (Java, C++)</h2>
+<h2>1. Arreglos homogéneos</h2>
 <p>Tienen tres características:</p>
 <ol><li>Todos los elementos son del <b>mismo tipo</b>.</li><li>Están en <b>posiciones consecutivas de memoria</b>.</li><li>Se acceden por <b>índice, empezando en 0</b>.</li></ol>
 <p>Además de los elementos se guardan 3 datos: <b>dirección de inicio</b> (<code>dir</code>), <b>longitud</b> (<code>size</code>) y <b>tipo</b> (<code>type</code>).</p>
@@ -34,7 +34,7 @@ ${tbl(['Operación','Costo','Por qué'],[
 ['Búsqueda','[[O(N)]]','N indexaciones']])}
 
 <h2>3. Inserción (teórica)</h2>
-<p>Java y C++ fijan el tamaño al crear el arreglo, y las tuplas de Python son inmutables: <b>ninguno permite insertar</b>. Aun así se analiza el costo.</p>
+<p>Un arreglo estático tiene tamaño fijo, y en Python la tupla es inmutable: <b>no permite insertar</b>. Aun así se analiza el costo.</p>
 ${tbl(['Caso','Qué pasa','Costo'],[
 ['Al final, memoria contigua libre','Se reserva el espacio, se guarda y se aumenta <code>size</code>','[[O(1)]]'],
 ['Al final, memoria contigua ocupada','Buscar espacio, reservarlo y <b>mudar</b> los N elementos (no puede quedar partido)','[[O(N)]]'],
@@ -92,7 +92,7 @@ id:'u03', num:'03', title:'Arreglos dinámicos', short:'Arreglos dinámicos',
 lead:'Un arreglo dinámico reserva más memoria de la que usa. Así insertar al final cuesta [[O(1)]] amortizado, aunque una inserción individual pueda costar [[O(N)]].',
 body: () => `
 <h2>1. Tamaño vs capacidad</h2>
-<ul><li><b>Tamaño</b>: cantidad de elementos guardados.</li><li><b>Capacidad</b>: memoria reservada.</li><li>Siempre <b>capacidad ≥ tamaño</b>. En un arreglo normal son iguales.</li><li>Ejemplos: <code>ArrayList</code> (Java), <code>vector</code> (C++), <code>list</code> (Python).</li></ul>
+<ul><li><b>Tamaño</b>: cantidad de elementos guardados.</li><li><b>Capacidad</b>: memoria reservada.</li><li>Siempre <b>capacidad ≥ tamaño</b>. En un arreglo normal son iguales.</li><li>En Python, el arreglo dinámico es la <code>list</code>.</li></ul>
 
 <h2>2. Inserción al final y factor de crecimiento</h2>
 <p>La capacidad solo aumenta cuando, al insertar, <b>no hay espacio</b>. Entonces el arreglo crece X veces (X = <b>factor de crecimiento</b>) y copia todos sus elementos al nuevo espacio.</p>
@@ -150,16 +150,19 @@ ${code(`while size(A) > 1:
 <p>N − 1 vueltas × (salto [[O(1)]] + borrado [[O(N)]]) → [[O(N²)]]. <b>Ya no depende de k.</b></p>
 <div class="note"><p>Con lista enlazada o cola se obtiene la misma [[O(N²)]]. Con árboles de segmentos, Fenwick o estadísticos de orden: [[O(N log N)]]. Con programación dinámica: [[O(N)]]. Con divide y vencerás: [[O(k log N)]].</p></div>
 
-<h2>7. Práctica en Java y C++</h2>
-${tbl(['Operación','Java ArrayList','C++ vector'],[
-['Definir','<code>ArrayList&lt;Integer&gt; a = new ArrayList&lt;&gt;();</code>','<code>vector&lt;int&gt; a;</code> · <code>vector&lt;int&gt; b(4, 0);</code>'],
-['Insertar al final','<code>a.add(x)</code>','<code>a.push_back(x)</code>'],
-['Tamaño','<code>a.size()</code>','<code>(int)a.size()</code>'],
-['Modificar','<code>a.set(4, 10)</code>','<code>a[4] = 10</code>'],
-['Indexar','<code>a.get(4)</code>','<code>a[4]</code>'],
-['Buscar','<code>a.indexOf(8)</code> (−1 si no está)','<code>find(a.begin(), a.end(), 8)</code>; índice = <code>it - a.begin()</code>'],
-['Borrar índice','<code>a.remove(6)</code>','<code>a.erase(a.begin() + 6)</code>']])}
-<p>Traza: <code>i*10 % 13</code> para i = 1..9 da [10, 7, 4, 1, 11, 8, 5, 2, 12]. Tras <code>set(4, 10)</code>: [10, 7, 4, 1, 10, 8, 5, 2, 12]. <code>get(4)</code> = 10 e <code>indexOf(8)</code> = 5.</p>
+<h2>7. Práctica en Python</h2>
+${tbl(['Operación','list de Python','Costo'],[
+['Definir','<code>a = []</code> · <code>b = [0] * 4</code>','[[O(1)]] · [[O(N)]]'],
+['Insertar al final','<code>a.append(x)</code>','[[O(1)]] amortizado'],
+['Insertar en la posición i','<code>a.insert(i, x)</code>','[[O(N)]]'],
+['Tamaño','<code>len(a)</code>','[[O(1)]]'],
+['Modificar','<code>a[4] = 10</code>','[[O(1)]]'],
+['Indexar','<code>a[4]</code>','[[O(1)]]'],
+['Buscar','<code>a.index(8)</code> (ValueError si no está) · <code>8 in a</code>','[[O(N)]]'],
+['Borrar por índice','<code>a.pop(6)</code> · <code>del a[6]</code>','[[O(N)]]'],
+['Borrar el último','<code>a.pop()</code>','[[O(1)]]'],
+['Borrar por valor','<code>a.remove(8)</code> (el primero que encuentre)','[[O(N)]]']])}
+<p>Traza: <code>a = [i * 10 % 13 for i in range(1, 10)]</code> da [10, 7, 4, 1, 11, 8, 5, 2, 12]. Tras <code>a[4] = 10</code>: [10, 7, 4, 1, 10, 8, 5, 2, 12]. <code>a[4]</code> = 10 y <code>a.index(8)</code> = 5.</p>
 `,
 quiz:[
 {q:'Arreglo dinámico con capacidad inicial 2 y factor 2. Tras insertar 9 elementos al final, ¿cuál es la capacidad?', o:['9','10','16','18'], a:2, w:'2 → 4 (al insertar el 3.º) → 8 (al 5.º) → 16 (al 9.º).'},
@@ -169,7 +172,7 @@ quiz:[
 {q:'Tamaño 5, capacidad 8, factor 2. Se borran 2 elementos al final. ¿Cuál es la capacidad?', o:['8','4','2','5'], a:1, w:'Tras el primer borrado: 4, que no es menor que 8/2. Tras el segundo: 3 < 4, la capacidad baja a 4.'},
 {q:'Josephus, solución 2 (calcular el salto con módulo) sobre un arreglo dinámico. ¿Complejidad?', o:['O(N)','O(N·k)','O(N²)','O(N(N+k))'], a:2, w:'N − 1 iteraciones, cada una con un borrado O(N). Ya no depende de k.'},
 {q:'Josephus, solución 1 (contar de a uno). ¿Complejidad?', o:['O(N + k)','O(N(N+k))','O(N log N)','O(k²)'], a:1, w:'N − 1 vueltas, cada una con un conteo O(k) y un borrado O(N).'},
-{q:'En C++, ¿cómo se borra el elemento de índice 6 del vector a?', o:['a.remove(6)','a.erase(6)','a.erase(a.begin() + 6)','a.pop(6)'], a:2, w:'erase recibe un iterador; a.remove(6) es la forma de Java.'},
+{q:'En Python, ¿cómo se borra el elemento de ÍNDICE 6 de la lista a?', o:['a.remove(6)','a.pop(6)','a.erase(6)','a.delete(6)'], a:1, w:'pop(6) (o del a[6]) borra por índice. a.remove(6) borra el primer elemento cuyo VALOR es 6. erase y delete no existen en las listas de Python.'},
 {q:'En una list de Python, modificar un elemento cambiando su tipo (de int a str), según el curso, cuesta:', o:['O(1)','O(log N)','O(N)','No está permitido'], a:2, w:'La modificación es O(1) solo mientras no cambie el tipo de dato.'}
 ]
 },
@@ -253,16 +256,17 @@ ${tbl(['Pasada','SelectSort','InsertSort','BubbleSort'],[
 ${tbl(['N','M','Lineal','Ordenar + binaria','Gana'],[
 ['100','1','200','≈ 771','Lineal'],['100','10','1.100','≈ 830','Ordenar'],['100','50','5.100','≈ 1.097','Ordenar']])}
 
-<h2>5. Práctica en Java y C++</h2>
-<p>Arreglo ordenado: {11, 13, 16, 16, 16, 24, 30, 30, 39, 45, 48, 67}, índices 0 a 11.</p>
+<h2>5. Práctica en Python</h2>
+<p>Lista ordenada: <code>a = [11, 13, 16, 16, 16, 24, 30, 30, 39, 45, 48, 67]</code>, índices 0 a 11. Con <code>from bisect import bisect_left, bisect_right</code>:</p>
 ${tbl(['Llamada','Resultado','Explicación'],[
-['Java <code>Arrays.binarySearch(a, 16)</code>','2','Con repetidos retorna el primero que encuentre, no necesariamente el de un extremo'],
-['Java <code>Arrays.binarySearch(a, 25)</code>','−7','Ausente: −(punto de inserción) − 1. El 25 iría en el índice 6'],
-['Java <code>Arrays.binarySearch(a, 48)</code>','10','El 48 está en el índice 10'],
-['C++ <code>lower_bound(…, 48) - a.begin()</code>','10','Primer índice con valor ≥ x (como <code>bisect_left</code>)'],
-['C++ <code>upper_bound(…, 16) - a.begin()</code>','5','Primer índice con valor &gt; x (como <code>bisect_right</code>)']])}
-<ul><li>Java <code>Arrays.sort</code> con primitivos usa <b>QuickSort de doble pivote</b> (Yaroslavskiy, Bentley, Bloch), [[O(N log N)]].</li>
-<li>C++ <code>sort(b, b + N)</code> o <code>sort(c.begin(), c.end())</code> usa <b>IntroSort</b> (QuickSort + HeapSort + InsertionSort), [[O(N log N)]].</li></ul>
+['<code>bisect_left(a, 16)</code>','2','Primer índice con valor ≥ 16: la primera aparición'],
+['<code>bisect_right(a, 16)</code>','5','Primer índice con valor &gt; 16: justo después del último 16'],
+['<code>bisect_right(a, 16) - bisect_left(a, 16)</code>','3','Cuántas veces aparece el 16'],
+['<code>bisect_left(a, 25)</code>','6','El 25 no está: retorna dónde iría (punto de inserción), no −1'],
+['<code>bisect_left(a, 48)</code>','10','El 48 está en el índice 10'],
+['¿Está x?','<code>i = bisect_left(a, x)</code>','Está si <code>i &lt; len(a) and a[i] == x</code>']])}
+<ul><li><code>a.sort()</code> ordena la lista en su lugar; <code>sorted(a)</code> crea una lista nueva. Ambos usan <b>Timsort</b> (mezcla MergeSort con InsertSort), [[O(N log N)]] en el peor caso y estable: los iguales conservan su orden.</li>
+<li><code>a.index(x)</code> es búsqueda lineal [[O(N)]] aunque la lista esté ordenada. Para aprovechar el orden usa <code>bisect</code>: [[O(log N)]].</li></ul>
 `,
 quiz:[
 {q:'¿Cuál es el requisito para aplicar búsqueda binaria en un arreglo?', o:['Que no tenga repetidos','Que esté ordenado','Que sea de tamaño par','Que sea dinámico'], a:1, w:'Sin orden no se puede descartar la mitad en cada vuelta.'},
@@ -270,11 +274,11 @@ quiz:[
 {q:'[5, 2, 4, 1, 3] tras UNA pasada de BubbleSort queda:', o:['[1, 2, 4, 5, 3]','[2, 5, 4, 1, 3]','[2, 4, 1, 3, 5]','[2, 1, 3, 4, 5]'], a:2, w:'El 5 sube al final intercambiándose con 2, 4, 1 y 3.'},
 {q:'Tras 2 pasadas, las dos primeras posiciones contienen los dos menores del arreglo en su lugar final. ¿Qué algoritmo garantiza esto?', o:['BubbleSort','InsertSort','SelectSort','Búsqueda binaria'], a:2, w:'SelectSort fija el menor del resto en cada pasada. BubbleSort fija los mayores al final.'},
 {q:'¿Cuál es el mejor caso de InsertSort?', o:['O(1)','O(log N)','O(N), si el arreglo ya está ordenado','O(N²)'], a:2, w:'Si ya está ordenado, el while nunca entra: solo N − 1 comparaciones.'},
-{q:'Java: Arrays.binarySearch(a, 25) sobre {11,13,16,16,16,24,30,30,39,45,48,67}. ¿Qué retorna?', o:['−1','−6','−7','6'], a:2, w:'25 iría en el índice 6. Se retorna −(6) − 1 = −7.'},
+{q:'bisect_left(a, 25) con a = [11, 13, 16, 16, 16, 24, 30, 30, 39, 45, 48, 67]. ¿Qué retorna?', o:['−1','5','6','7'], a:2, w:'El 25 no está. bisect_left retorna dónde iría para mantener el orden: después del 24 (índice 5), es decir 6. No retorna −1.'},
 {q:'Según el teorema del límite inferior, ordenar comparando requiere en el peor caso al menos:', o:['N comparaciones','N·log N comparaciones','N² comparaciones','log N comparaciones'], a:1, w:'Por eso MergeSort y HeapSort son óptimos entre los algoritmos por comparación.'},
 {q:'N = 100 datos y M = 1 búsqueda. ¿Qué conviene?', o:['Ordenar y buscar binario','Buscar lineal sin ordenar','Da igual','Usar InsertSort y buscar lineal'], a:1, w:'Lineal: 100 + 100 = 200. Ordenar + binaria: ≈ 771.'},
-{q:'C++: upper_bound(a.begin(), a.end(), 16) - a.begin() sobre el mismo arreglo. ¿Resultado?', o:['2','4','5','−3'], a:2, w:'Primer índice con valor mayor que 16: el 24, en el índice 5.'},
-{q:'¿Qué algoritmo usa sort() de C++?', o:['MergeSort','QuickSort de doble pivote','IntroSort','BubbleSort'], a:2, w:'IntroSort combina QuickSort, HeapSort e InsertionSort. QuickSort de doble pivote es el de Java.'}
+{q:'bisect_right(a, 16) sobre la misma lista. ¿Resultado?', o:['2','4','5','−3'], a:2, w:'Primer índice con valor mayor que 16: el 24, en el índice 5. bisect_left(a, 16) daría 2.'},
+{q:'¿Qué algoritmo usan sorted() y list.sort() de Python?', o:['QuickSort','Timsort (MergeSort + InsertSort)','HeapSort','BubbleSort'], a:1, w:'Timsort aprovecha los tramos que ya vienen ordenados. Es O(N log N) en el peor caso y estable.'}
 ]
 },
 {
@@ -440,7 +444,7 @@ ${code(`while p ≠ X.top and p.father.elm > p.elm:
 <p>Ambos pasos: [[O(log₂N)]].</p>
 
 <h2>4. Implementación con arreglo dinámico</h2>
-<p>Es la que usan Python y Java. Los niveles van uno tras otro: índice 0 = cima, 1–2 = nivel 1, 3–6 = nivel 2, 7–14 = nivel 3.</p>
+<p>Es la que usa <code>heapq</code> de Python. Los niveles van uno tras otro: índice 0 = cima, 1–2 = nivel 1, 3–6 = nivel 2, 7–14 = nivel 3.</p>
 ${tbl(['Relación','Índice (base 0)'],[['Hijo izquierdo de k','<b>2k + 1</b>'],['Hijo derecho de k','<b>2k + 2</b>'],['Padre de k','<b>(k − 1) // 2</b>']])}
 ${code(`insertar(X, e):
     X.append(e)                            # paso 1: O(1) amortizado
@@ -571,14 +575,13 @@ ${tbl(['Algoritmo','Mejor','Peor','Conteo del curso','Idea'],[
 <li>Al bajar en un min-heap se elige el hijo menor; <b>en empate, el izquierdo</b>.</li>
 <li>Borrar un elemento que no es la cima es O(N), y el reemplazo puede <b>subir</b> en vez de bajar.</li>
 <li>Índices del heap en base 0: hijos 2k+1 y 2k+2, padre (k−1)//2. En base 1: 2k, 2k+1 y k//2.</li>
-<li>Java <code>binarySearch</code> con elemento ausente retorna −(punto de inserción) − 1, no −1.</li>
+<li><code>bisect_left</code> con un elemento ausente retorna su punto de inserción, no −1: verifica con <code>a[i] == x</code>.</li>
 <li>InsertSort es O(N) si ya está ordenado; SelectSort es O(N²) siempre.</li>
 <li>QuickSort es O(N²) en el peor caso, O(N log N) en promedio.</li>
 </ol>
 <h2>Notas de revisión del material</h2>
 <p>Al comparar las diapositivas con ejecuciones reales aparecen estos detalles. En el parcial usa la versión correcta.</p>
 ${tbl(['Tema','En el material','Correcto'],[
-['Java <code>binarySearch(a, 48)</code>','Retorna 8','Retorna 10 (el 48 está en el índice 10)'],
 ['Búsqueda en lista','<code>while p ≠ X.last</code>','<code>while p ≠ null</code>: si no, nunca revisa el último nodo'],
 ['Indexación en lista','<code>for j = 0 to i</code>','Bastan i saltos (sigue siendo O(N))'],
 ['Inserción en heap-arreglo','<code>k = X.size</code> tras <code>append</code>','El índice del nuevo es <code>X.size − 1</code>'],
