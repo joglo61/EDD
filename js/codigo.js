@@ -102,56 +102,15 @@ function renderCode(c, host){
   <div class="stmt">${c.stmt}</div>
   <div class="ex"><div><p>Ejemplo de entrada</p><pre>${esc(c.example_in)}</pre></div><div><p>Ejemplo de salida</p><pre>${esc(c.example_out)}</pre></div></div>
   <span class="goal">Meta: ${c.tlabel}</span>
-  <div class="edwrap"><pre class="edhl" id="edhl" aria-hidden="true"></pre><textarea class="editor" id="ed" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Tu solución en Python">${esc(draft)}</textarea></div>
+  <div class="edwrap" id="edbox"></div>
   <div class="erow"><button class="primary" id="bGrade">Calificar</button><button id="bRun">Probar con el ejemplo</button><button id="bHint">Ver pista 1 de ${c.hints.length}</button><button id="bSol">Ver solución</button><button id="bReset">Restablecer</button></div>
   <div id="hints"></div>
   <div class="status" id="st" aria-live="polite"></div>
   <div id="res"></div>
   <div class="sol" id="sol"><p><b>Solución de referencia (${c.tlabel})</b></p><pre class="drac">${hl(c.ref)}</pre><p>${c.why}</p></div>
   ${inline ? '' : `<div class="row" style="margin-top:22px">${c.unit ? `<a class="btn" href="#${c.unit}">Volver a la unidad ${c.unit.slice(1)}</a>` : ''}${i > 0 ? `<a class="btn" href="#${grp[i - 1].id}">${c.unit ? 'Versión anterior' : 'Anterior'}</a>` : ''}<a class="btn" href="#codigo">Todos los problemas</a>${i < grp.length - 1 ? `<a class="btn" href="#${grp[i + 1].id}">${c.unit ? 'Siguiente versión' : 'Siguiente'}</a>` : ''}</div></div>`}`;
-  const ed = document.getElementById('ed'), st = document.getElementById('st'), res = document.getElementById('res');
-  const edhl = document.getElementById('edhl');
-  const sync = () => { edhl.innerHTML = hl(ed.value) + '\n'; edhl.scrollTop = ed.scrollTop; edhl.scrollLeft = ed.scrollLeft; };
-  sync();
-  ed.addEventListener('input', () => { store.set(key, ed.value); sync(); });
-  ed.addEventListener('scroll', () => { edhl.scrollTop = ed.scrollTop; edhl.scrollLeft = ed.scrollLeft; });
-  const IND = 4;
-  const put = (from, to, txt) => {
-    ed.focus(); ed.setSelectionRange(from, to);
-    if (!document.execCommand('insertText', false, txt)) ed.setRangeText(txt, from, to, 'end');
-    store.set(key, ed.value); sync();
-  };
-  ed.addEventListener('keydown', e => {
-    const a = ed.selectionStart, b = ed.selectionEnd, val = ed.value;
-    const ls = val.lastIndexOf('\n', a - 1) + 1, before = val.slice(ls, a);
-    const inLead = /^ *$/.test(before);
-    const plain = !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey;
-    if (e.key === 'Tab'){
-      e.preventDefault();
-      const multi = val.slice(a, b).includes('\n');
-      if (e.shiftKey || multi){
-        const le = val.indexOf('\n', b - (b > a && val[b - 1] === '\n' ? 1 : 0)); const end = le < 0 ? val.length : le;
-        const lines = val.slice(ls, end).split('\n');
-        const out = lines.map(l => e.shiftKey ? l.replace(new RegExp('^ {1,' + IND + '}'), '') : ' '.repeat(IND) + l).join('\n');
-        put(ls, end, out); ed.setSelectionRange(ls, ls + out.length);
-      } else put(a, b, ' '.repeat(IND - before.length % IND));
-    }
-    else if (e.key === 'Backspace' && a === b && plain && inLead && before.length){
-      e.preventDefault(); const n = before.length % IND || IND; put(a - n, a, '');
-    }
-    else if (e.key === 'Delete' && a === b && plain && inLead){
-      const m = val.slice(a).match(/^ +/); if (!m) return;
-      e.preventDefault(); const n = Math.min(m[0].length, IND - before.length % IND); put(a, a + n, '');
-    }
-    else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && a === b && plain && inLead){
-      if (e.key === 'ArrowLeft' && before.length){ e.preventDefault(); const p = a - (before.length % IND || IND); ed.setSelectionRange(p, p); }
-      else if (e.key === 'ArrowRight'){ const m = val.slice(a).match(/^ +/); if (m){ e.preventDefault(); const p = a + Math.min(m[0].length, IND - before.length % IND); ed.setSelectionRange(p, p); } }
-    }
-    else if (e.key === 'Enter' && plain){
-      let ind = before.match(/^ */)[0]; if (/:\s*$/.test(val.slice(ls, a))) ind += ' '.repeat(IND);
-      e.preventDefault(); put(a, b, '\n' + ind);
-    }
-  });
+  const st = document.getElementById('st'), res = document.getElementById('res');
+  const ed = EDDEditor(document.getElementById('edbox'), {doc: draft, label: 'Tu solución en Python', onChange: v => store.set(key, v)});
   let shown = 0;
   const bHint = document.getElementById('bHint');
   bHint.onclick = () => {
@@ -162,7 +121,7 @@ function renderCode(c, host){
   };
   const bSol = document.getElementById('bSol');
   bSol.onclick = () => { const s = document.getElementById('sol'); s.classList.toggle('show'); bSol.textContent = s.classList.contains('show') ? 'Ocultar solución' : 'Ver solución'; };
-  document.getElementById('bReset').onclick = () => { ed.value = c.starter; store.set(key, c.starter); sync(); res.innerHTML = ''; st.textContent = ''; };
+  document.getElementById('bReset').onclick = () => { ed.value = c.starter; store.set(key, c.starter); res.innerHTML = ''; st.textContent = ''; };
   const btns = ['bGrade', 'bRun'].map(id => document.getElementById(id));
   const busy = on => btns.forEach(b => b.disabled = on);
   async function boot(){

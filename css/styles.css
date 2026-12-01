@@ -528,3 +528,9 @@ pre.drac,.lgrid,.legend,.edwrap,.hero-code{border:1px solid var(--sx-line)}
 
 /* Guías de sangría (cada nivel = 4 espacios) */
 .ig{box-shadow:inset 1px 0 0 color-mix(in srgb,var(--sx-ln) 55%,transparent)}
+
+/* Editor CodeMirror */
+.edwrap{overflow:hidden}
+.edwrap .cm-editor{min-height:280px;max-height:70vh}
+.edwrap .cm-editor .cm-scroller{min-height:280px}
+.edwrap:focus-within{outline:2px solid var(--sx-k);outline-offset:1px}
