@@ -145,7 +145,7 @@ function renderCode(c, host){
     start: async () => {
       const nv = needs(), plan = (nv.v.plan || '').trim();
       return `<ol class="sk-steps">
-<li><b>Escribe qué necesita el código.</b> ${nv.n >= 4 ? 'Ya llenaste entrada, salida, meta y casos especiales. Bien.' : `Llevas ${nv.n} de 4 en «Antes de programar». <button type="button" class="link" data-act="needs">Ir a llenarlo</button>`}</li>
+<li><b>Aclara qué piden.</b> Si te sirve, usa «Antes de programar» (opcional) para escribir entrada, salida, meta y casos especiales, o mira el análisis modelo. <button type="button" class="link" data-act="needs">Abrirlo</button></li>
 <li><b>Resuelve el ejemplo a mano, en papel.</b> Con esta entrada debe salir <code>${esc(c.example_out.split('\n')[0])}</code>${c.example_out.includes('\n') ? '…' : ''}. Fíjate qué operaciones hiciste tú: esas son las que el código debe repetir.</li>
 ${plan ? '<li><b>Convierte tu plan en comentarios.</b> Cada paso es un <code>#</code> en el código; después llenas cada uno. <button type="button" class="link" data-act="plan">Poner mi plan como comentarios en el editor</button></li>' : ''}
 <li><b>El código inicial ya lee la entrada.</b> Tu trabajo empieza después de esas líneas.</li>
@@ -202,7 +202,7 @@ ${plan ? '<li><b>Convierte tu plan en comentarios.</b> Cada paso es un <code>#</
   }));
   sOut.addEventListener('click', e => {
     const a = e.target.closest('[data-act]'); if (!a) return;
-    if (a.dataset.act === 'needs'){ const nv = needs(); nv.open && nv.open(); const f = NEED_FIELDS.find(([k, , , o]) => !o && !(nv.v[k] || '').trim()); const t = document.getElementById('nf-' + (f ? f[0] : 'in')); t.scrollIntoView({behavior: 'smooth', block: 'center'}); t.focus({preventScroll: true}); }
+    if (a.dataset.act === 'needs'){ const nv = needs(); nv.open && nv.open(); const f = NEED_FIELDS.find(([k]) => !(nv.v[k] || '').trim()); const t = document.getElementById('nf-' + (f ? f[0] : 'in')); t.scrollIntoView({behavior: 'smooth', block: 'center'}); t.focus({preventScroll: true}); }
     if (a.dataset.act === 'plan'){
       const plan = (needs().v.plan || '').split(/\n+|(?=\b\d+[.)]\s)/).map(x => x.trim()).filter(Boolean);
       const cur = ed.value.replace(/\s+$/, '');

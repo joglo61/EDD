@@ -596,3 +596,5 @@ details.concept summary{cursor:pointer;padding:8px 12px;font-size:14px;font-weig
 details.concept[open] summary{border-bottom:1px solid var(--line)}
 details.concept pre.drac{margin:8px!important;border:0}
 @media (max-width:700px){.sk-cols{grid-template-columns:minmax(0,1fr)}.needs-head{flex-wrap:wrap}.needs-head h3{flex-basis:100%}}
+
+.opt-tag{font-family:var(--font-mono);font-size:11px;font-weight:400;color:var(--faint);border:1px solid var(--line);border-radius:99px;padding:1px 7px;margin-left:6px;vertical-align:2px}

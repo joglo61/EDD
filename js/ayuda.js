@@ -9,7 +9,7 @@ const NEED_FIELDS = [
   ['out', 'Salida', '¿Qué debe imprimir o devolver, y en qué formato?'],
   ['meta', 'Meta', '¿Qué tan rápido debe ser? ¿Qué complejidad descarta el tamaño máximo?'],
   ['edge', 'Casos especiales', '¿Qué entradas raras pueden romperlo? (vacío, uno solo, repetidos, empates…)'],
-  ['plan', 'Plan (opcional)', 'Si te sirve: los pasos en palabras, sin código. ¿Qué estructura de datos usarás?', true],
+  ['plan', 'Plan', 'Los pasos en palabras, sin código. ¿Qué estructura de datos usarás?'],
 ];
 
 /* tgt: complejidad total esperada [grado de N, factores log]; cases: el ciclo externo recorre casos independientes */
@@ -409,26 +409,20 @@ const fmtO = (k, l) => { const n = k === 0 ? '' : k === 1 ? 'N' : 'N' + '⁰¹²
 function needsHTML(c){
   const nd = NEEDS[c.id]; if (!nd) return '';
   return `<section class="needs" id="needs">
-  <div class="needs-head"><h3>Antes de programar: ¿qué necesita el código?</h3><span class="needs-count" id="ncount"></span><button type="button" class="needs-tog" id="ntog" aria-expanded="true">Ocultar</button></div>
+  <div class="needs-head"><h3>Antes de programar: ¿qué necesita el código? <span class="opt-tag">opcional</span></h3><button type="button" class="needs-tog" id="ntog" aria-expanded="false">Mostrar</button></div>
   <div class="needs-body" id="nbody">
-  <p class="needs-sub">En el parcial lo primero es entender qué piden. Escríbelo con tus palabras antes de tocar el código; se guarda solo.</p>
-  ${NEED_FIELDS.map(([k, t, q, opt]) => `<div class="nf${opt ? ' opt' : ''}"><label for="nf-${k}"><b>${t}</b><span>${q}</span></label><textarea id="nf-${k}" data-k="${k}" rows="2" spellcheck="true"></textarea><div class="nmodel" hidden><b>Análisis modelo</b><p>${nd[k]}</p></div></div>`).join('')}
-  <div class="needs-foot"><button type="button" id="bModel" disabled>Comparar con el análisis modelo</button><small id="nmsg"></small></div>
+  <p class="needs-sub">Si te sirve, escribe con tus palabras qué piden antes de tocar el código. No es obligatorio y no cuenta para la nota; se guarda solo.</p>
+  ${NEED_FIELDS.map(([k, t, q]) => `<div class="nf"><label for="nf-${k}"><b>${t}</b><span>${q}</span></label><textarea id="nf-${k}" data-k="${k}" rows="2" spellcheck="true"></textarea><div class="nmodel" hidden><b>Análisis modelo</b><p>${nd[k]}</p></div></div>`).join('')}
+  <div class="needs-foot"><button type="button" id="bModel">Ver el análisis modelo</button></div>
   </div></section>`;
 }
 function setupNeeds(c, ed){
   const nd = NEEDS[c.id]; if (!nd) return () => ({n: 0, v: {}});
   const key = 'edd-needs-' + c.id, v = store.get(key, {});
-  const box = document.getElementById('needs'), bM = document.getElementById('bModel'), msg = document.getElementById('nmsg'), cnt = document.getElementById('ncount');
+  const box = document.getElementById('needs'), bM = document.getElementById('bModel');
   const grow = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; };
-  const REQ = NEED_FIELDS.filter(f => !f[3]);
-  const count = () => REQ.filter(([k]) => (v[k] || '').trim().length >= 3).length;
-  const upd = () => {
-    const n = count(); cnt.textContent = `${n} de ${REQ.length}`; cnt.classList.toggle('done', n === REQ.length);
-    const open = box.classList.contains('show-model');
-    bM.disabled = n < 3 && !open;
-    msg.textContent = open ? 'Compara: ¿qué se te pasó? Corrige tu versión si hace falta.' : n < 3 ? 'Llena al menos 3 campos para comparar.' : '';
-  };
+  const count = () => NEED_FIELDS.filter(([k]) => (v[k] || '').trim().length >= 3).length;
+  const upd = () => {};
   box.querySelectorAll('textarea').forEach(t => {
     t.value = v[t.dataset.k] || ''; requestAnimationFrame(() => grow(t));
     t.addEventListener('input', () => { v[t.dataset.k] = t.value; store.set(key, v); grow(t); upd(); });
@@ -436,12 +430,12 @@ function setupNeeds(c, ed){
   bM.onclick = () => {
     const open = box.classList.toggle('show-model');
     box.querySelectorAll('.nmodel').forEach(m => m.hidden = !open);
-    bM.textContent = open ? 'Ocultar el análisis modelo' : 'Comparar con el análisis modelo'; upd();
+    bM.textContent = open ? 'Ocultar el análisis modelo' : 'Ver el análisis modelo';
   };
   const tog = document.getElementById('ntog'), body = document.getElementById('nbody');
-  const setOpen = o => { body.hidden = !o; tog.textContent = o ? 'Ocultar' : 'Mostrar'; tog.setAttribute('aria-expanded', o); store.set('edd-needs-open', o); };
+  const setOpen = o => { body.hidden = !o; tog.textContent = o ? 'Ocultar' : 'Mostrar'; tog.setAttribute('aria-expanded', o); store.set('edd-needs-open2', o); };
   tog.onclick = () => setOpen(body.hidden);
-  setOpen(store.get('edd-needs-open', true));
+  setOpen(store.get('edd-needs-open2', false)); requestAnimationFrame(() => box.querySelectorAll('textarea').forEach(grow));
   upd();
   return () => ({n: count(), v, open: () => setOpen(true)});
 }
