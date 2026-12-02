@@ -757,3 +757,17 @@ nav .cutsw a.on small{color:var(--paper);opacity:.75}
 .notas label{display:block;font-weight:600;font-size:14.5px;margin-bottom:4px}
 .notas textarea{width:100%;box-sizing:border-box;min-height:96px;resize:vertical;padding:10px 12px;font-family:var(--font-mono);font-size:13.5px;line-height:1.5;color:var(--ink);background:var(--sheet);border:1.5px dashed var(--line2);border-radius:6px}
 .notas textarea:focus{outline:2px solid var(--ink);border-style:solid}
+
+/* Dibujo libre de árboles */
+.modo{align-items:center}
+.modo button.on,#freeBox button.on{background:var(--ink);color:var(--paper)}
+.tsvg.libre{background:var(--sheet);border:1.5px dashed var(--line2);border-radius:6px;cursor:default;height:auto;display:block}
+.tsvg.libre .tn{cursor:grab}
+.tsvg.libre .tn:active{cursor:grabbing}
+.tsvg.libre .tn:focus{outline:none}
+.tsvg.libre .tn:focus circle,.tsvg.libre .tn.sel circle{stroke:var(--accent);stroke-width:3.5}
+.tsvg.libre .tn.ok circle{stroke:#2ea043;stroke-width:3}
+.tsvg.libre .tn.bad circle{stroke:#f85149;stroke-width:3}
+.tsvg.libre .et{font-size:11px;fill:var(--muted);text-anchor:middle}
+.tsvg.libre line{stroke:var(--ink);stroke-width:1.6}
+#freeBox button:disabled{opacity:.4;cursor:not-allowed}

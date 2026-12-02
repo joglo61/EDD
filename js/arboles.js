@@ -87,13 +87,25 @@ function ARBOLES(){
   <div id="tDraw"></div><div id="tInfo"></div><ol class="tlog" id="tLog"></ol>
 </div>
 <h2>Dibújalo tú</h2>
-<p>Te damos una secuencia. Haz clic en un espacio <b>+</b>, escribe el valor y pulsa Poner. Cuando termines, revisa.</p>
+<p>Te damos una secuencia. En modo libre pones los nodos donde quieras y los conectas tú; en modo por casillas llenas los espacios <b>+</b> del árbol. Cuando termines, revisa.</p>
 <div class="lab tlab">
   <div class="ctrl"><label>Reto <select id="rKind"><option value="min">Montículo ascendente</option><option value="max">Montículo descendente</option><option value="bst">Árbol binario de búsqueda</option><option value="bstdel">Árbol binario de búsqueda con borrado</option></select></label><button class="primary" id="rNew">Nuevo reto</button></div>
   <p class="rq" id="rQ"></p>
+  <div class="ctrl modo"><span class="lab-sub">Cómo dibujar:</span><button id="mLibre" class="on" aria-pressed="true">Libre: conecto los nodos yo</button><button id="mSlot" aria-pressed="false">Por casillas</button></div>
+  <div id="freeBox">
+    <p class="lab-sub">Agrega los valores, arrástralos y conéctalos. Toca un nodo para seleccionarlo, pulsa «Hijo izquierdo» o «Hijo derecho» y toca el nodo que será su hijo.</p>
+    <div class="ctrl"><input id="fVal" placeholder="Valor o varios: 5, 9, 12" aria-label="Valor del nodo"><button class="primary" id="fAdd">Agregar nodo</button><button id="fSet">Cambiar valor</button><button id="fLay">Acomodar</button></div>
+    <div class="ctrl"><button id="fArmL">Hijo izquierdo</button><button id="fArmR">Hijo derecho</button><button id="fCut">Desconectar del padre</button><button id="fDel">Quitar solo este nodo</button></div>
+    <p class="lab-sub" id="fMsg" aria-live="polite"></p>
+    <div id="fDraw"></div>
+    <div class="ctrl"><button class="primary" id="fCheck">Revisar</button><button id="fClr">Borrar mi dibujo</button></div>
+  </div>
+  <div id="slotBox" hidden>
   <div id="rDraw"></div>
-  <div class="ctrl"><input id="rVal" class="short" placeholder="Valor" aria-label="Valor del nodo seleccionado"><button id="rPut">Poner</button><button id="rDelN">Quitar nodo</button><span class="lab-sub" id="rSel">Selecciona un espacio</span></div>
-  <div class="ctrl"><button class="primary" id="rCheck">Revisar</button><button id="rShow">Ver respuesta</button><button id="rClear">Borrar mi dibujo</button></div>
+  <div class="ctrl"><input id="rVal" class="short" placeholder="Valor" aria-label="Valor del nodo seleccionado"><button id="rPut">Poner</button><button id="rDelN">Quitar nodo y sus hijos</button><span class="lab-sub" id="rSel">Selecciona un espacio</span></div>
+  <div class="ctrl"><button class="primary" id="rCheck">Revisar</button><button id="rClear">Borrar mi dibujo</button></div>
+  </div>
+  <div class="ctrl"><button id="rShow">Ver respuesta</button></div>
   <div id="rRes" aria-live="polite"></div>
 </div>
 <p class="note">En el árbol binario de búsqueda, cuando el nodo borrado tiene dos hijos se usa el <b>sucesor</b> (el menor del subárbol derecho). Si tu profesor usa el predecesor (el mayor del subárbol izquierdo), el resultado cambia.</p>`;
@@ -194,6 +206,11 @@ function initTrees(){
     $('rRes').innerHTML = `<div class="why">${done ? '<b class="ok">Correcto.</b> Todos los nodos están en su lugar.' : `<b class="no">${ok} de ${total} nodos en su lugar.</b> ${wrong ? `${wrong} con el valor equivocado. ` : ''}${extra ? `${extra} sobran. ` : ''}${miss ? `Faltan ${miss}.` : ''} Los rojos están mal.`}</div>`;
   };
   $('rShow').onclick = () => { $('rRes').innerHTML = `<p class="lab-sub">Respuesta:</p>` + slotSVG(R.target, null, null, 1).replace(/tabindex="0" role="button"/g, ''); };
+  $('rNew').onclick = newChallenge;
+  const FREE = initLibre(() => R.target, () => saveBest('arb', 100));
+  const setMode = lib => { $('freeBox').hidden = !lib; $('slotBox').hidden = lib; $('mLibre').classList.toggle('on', lib); $('mSlot').classList.toggle('on', !lib); $('mLibre').setAttribute('aria-pressed', lib); $('mSlot').setAttribute('aria-pressed', !lib); $('rRes').innerHTML = ''; };
+  $('mLibre').onclick = () => setMode(true); $('mSlot').onclick = () => setMode(false);
+  const nc = newChallenge; newChallenge = function(){ nc(); FREE.reset(); };
   $('rNew').onclick = newChallenge;
   newChallenge();
 }
