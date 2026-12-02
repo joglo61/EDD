@@ -12,6 +12,24 @@ function canonO(t){
 function codeCard(x){
   return `<h3>${x.title}</h3><p class="src">${x.src.startsWith('Nuevo') ? 'Ejercicio nuevo, diseñado para la guía' : 'Basado en: ' + x.src}</p>${x.code ? `<pre class="drac">${hl(x.code)}</pre>` : ''}${x.inp ? `<p class="inp">${x.code ? 'Entrada' : 'Enunciado'}</p><pre class="in">${esc(x.inp)}</pre>` : ''}`;
 }
+
+function ayudaHTML(x, kind){
+  const h = (typeof AYP !== 'undefined' && AYP[x.id]) || {};
+  const ops = (h.ops || []).map(t => `<li>${esc(t)}</li>`).join('');
+  const lp = (h.lp || []).map(t => esc(t)).join('\n');
+  const tr = h.tr && h.tr.length ? `<div class="tscroll"><table class="trz"><thead><tr><th>Línea que se ejecuta</th><th>Lo que cambia</th></tr></thead><tbody>${h.tr.map(r => `<tr><td><code>${esc(r.t)}</code></td><td>${esc(r.c)}</td></tr>`).join('')}</tbody></table></div><p class="ayn">Van ${h.tr.length} pasos${h.trn > h.tr.length ? ' de ' + h.trn : ''}. Sigue tú desde aquí.</p>` : '';
+  const steps = (x.steps || [])[0] ? `<p><b>Primer paso:</b> ${esc(x.steps[0])}</p>` : '';
+  const out = `<ol class="ayl"><li>Escribe las variables con su valor inicial y qué guarda cada una.</li><li>Avanza línea por línea con la entrada. Cada vez que algo cambie, tacha el valor viejo y escribe el nuevo.</li><li>Solo lo que llega a <code>print</code> cuenta como salida. Fíjate en el <code>end</code> y en si imprime todo en una línea.</li></ol>${ops ? `<p><b>Qué hace cada operación:</b></p><ul>${ops}</ul>` : ''}`;
+  const big = `<p>Cuenta cuántas veces se repite lo que más se repite y cuánto cuesta cada operación de adentro.</p>${ops ? `<p><b>Costo de las operaciones del código:</b></p><ul>${ops}</ul>` : ''}`;
+  const loops = lp ? `<p><b>Ciclos del código:</b></p><pre class="lps">${lp}</pre><p>¿Cuántas vueltas da cada uno? Si uno está dentro de otro, se multiplican; si van uno después del otro, se suman y manda el mayor. Si el rango se parte a la mitad en cada vuelta, son log N.</p>` : '';
+  const btn = (id, t) => `<button type="button" class="ayb" data-more="${id}">${t}</button><div class="aym" hidden>`;
+  if (kind === 'o') return `<details class="ayu"><summary>Necesito ayuda</summary><div class="ayb0">${out}${tr ? btn('tr', 'Mostrar el inicio de la prueba de escritorio') + tr + '</div>' : ''}</div></details>`;
+  if (kind === 'b') return `<details class="ayu"><summary>Necesito ayuda</summary><div class="ayb0">${big}${loops ? btn('lp', 'Mostrar los ciclos') + loops + '</div>' : ''}</div></details>`;
+  /* nivel 2: tarjeta completa */
+  if (!x.code) return `<details class="ayu"><summary>Necesito ayuda</summary><div class="ayb0"><p>Sigue las reglas de la estructura paso a paso y dibuja el arreglo o el árbol después de cada operación.</p>${steps ? btn('st', 'Mostrar el primer paso') + steps + '</div>' : ''}</div></details>`;
+  return `<details class="ayu"><summary>Necesito ayuda</summary><div class="ayb0"><h4>Para lo que imprime</h4>${out}${tr ? btn('tr', 'Mostrar el inicio de la prueba de escritorio') + tr + '</div>' : ''}<h4>Para el Big O</h4>${big}${loops ? btn('lp', 'Mostrar los ciclos') + loops + '</div>' : ''}</div></details>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.ayb'); if (b){ const m = b.nextElementSibling; m.hidden = false; b.remove(); } });
 function PRACTICA(){
   const n = (L, c) => L.filter(x => (x.corte || 1) === c).length;
   return `<p class="kicker">Práctica</p>${arrTitle('Parciales')}
@@ -43,7 +61,7 @@ function renderP1(c = 1){
   const mk = (x, kind) => {
     const opts = kind === 'o' ? x.o : x.bo, a = kind === 'o' ? x.a : x.ba;
     const order = shuffle(opts.map((t, k) => k));
-    return `<div class="sub" data-kind="${kind}" data-a="${order.indexOf(a)}"><p>${kind === 'o' ? '¿Qué imprime? (en una línea, separado por espacios)' : '¿Cuál es su Big O?'}</p><div class="opts mono">${order.map((k, i) => `<button class="opt" data-k="${i}"><span class="l">${'ABCDE'[i]}</span><span>${esc(opts[k])}</span></button>`).join('')}</div><div class="why-slot"></div></div>`;
+    return `<div class="sub" data-kind="${kind}" data-a="${order.indexOf(a)}"><p>${kind === 'o' ? '¿Qué imprime? (en una línea, separado por espacios)' : '¿Cuál es su Big O?'}</p><div class="opts mono">${order.map((k, i) => `<button class="opt" data-k="${i}"><span class="l">${'ABCDE'[i]}</span><span>${esc(opts[k])}</span></button>`).join('')}</div>${ayudaHTML(x, kind)}<div class="why-slot"></div></div>`;
   };
   v.innerHTML = `<div class="page"><p class="kicker">Práctica, ${cn} corte, nivel 1</p>${arrTitle('Nivel 1')}<p class="lead">Para cada código elige la salida y su Big O. Cada código vale dos puntos.</p>
   <div class="pbar"><span id="pscore">0 de ${total} respondidas</span><a href="${nx}">Ir al nivel 2</a></div>
@@ -85,7 +103,7 @@ function renderP2(c = 1){
   const total = state.flat().length;
   v.innerHTML = `<div class="page"><p class="kicker">Práctica, ${cn} corte, nivel 2</p>${arrTitle('Nivel 2')}<p class="lead">Sin opciones. Escribe la salida exacta, el Big O o el arreglo del montículo y pulsa Revisar. Si te trabas, abre la solución paso a paso.</p>
   <div class="pbar"><span id="pscore">0 de ${total} respuestas correctas</span><a href="#practica">Volver a Práctica</a></div>
-  ${items.map((x, n) => `<div class="pcard" data-n="${n}"><p class="src">Ejercicio ${n + 1} de ${items.length}</p>${codeCard(x)}
+  ${items.map((x, n) => `<div class="pcard" data-n="${n}"><p class="src">Ejercicio ${n + 1} de ${items.length}</p>${codeCard(x)}${ayudaHTML(x, '2')}
   ${x.parts.map((p, k) => `<div class="field" data-k="${k}"><label for="f${n}_${k}">${p.label}</label>${p.t === 'out' ? `<textarea id="f${n}_${k}" spellcheck="false"></textarea>` : `<input id="f${n}_${k}" autocomplete="off" spellcheck="false" placeholder="${p.t === 'bigo' ? 'ej. N log N' : 'ej. [1, 4, 2]'}">`}<p class="msg"></p></div>`).join('')}
   <div class="row"><button class="primary" data-act="check">Revisar</button><button data-act="sol">Ver solución paso a paso</button></div>
   <div class="sol"><p><b>Respuestas</b></p>${x.parts.map(p => `<p class="ans">${p.label}:\n${esc(p.show)}</p>`).join('')}<ol>${x.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol></div></div>`).join('')}</div>`;
