@@ -694,3 +694,16 @@ details.concept pre.drac{margin:8px!important;border:0}
 @media (max-width:600px){.bar{grid-template-columns:1fr auto}.bar > div{grid-column:1 / -1;grid-row:2}}
 .ll .nd.hl i{color:var(--muted)}
 .jcirc{display:block;width:100%;max-width:340px;margin:8px auto 0}
+
+/* ---- Segundo corte ---- */
+.tscroll{overflow-x:auto;padding:6px 0;margin:10px 0 4px;-webkit-overflow-scrolling:touch}
+.tscroll .tsvg{display:block;margin:0 auto}
+.hbox{margin:12px 0 10px}
+.hrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:5px 8px;border-radius:4px}
+.hrow.cur{background:var(--accent-soft)}
+.hidx{flex:0 0 28px;font-family:var(--font-mono);font-size:13px;color:var(--muted);text-align:right}
+.hnode{min-width:34px;padding:3px 8px;text-align:center;font-family:var(--font-mono);font-size:14px;border:1.5px solid var(--ink);border-radius:4px;background:var(--sheet)}
+.hnode.hit{background:var(--marker);color:#13233f}
+.harr{color:var(--muted);font-size:13px}
+.hnil{font-family:var(--font-mono);color:var(--muted)}
+.grp{line-height:1.25}

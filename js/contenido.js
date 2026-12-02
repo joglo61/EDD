@@ -548,9 +548,9 @@ quiz:[
 
 /* ============ Resumen ============ */
 const SUMMARY = () => `
-${arrTitle('Resumen global')}
-<p class="lead">La tabla que hay que saber de memoria, las trampas más comunes y un simulacro con preguntas de todas las unidades.</p>
-<div class="exam-intro"><a class="btn primary" href="#quiz">Ir al simulacro general</a><span class="lab-sub" style="margin:0">${EXAM_SIZE} preguntas al azar entre ${UNITS.reduce((n,u)=>n+u.quiz.length,0)}</span></div>
+${arrTitle('Resumen del primer corte')}
+<p class="lead">La tabla que hay que saber de memoria, las trampas más comunes y un simulacro con preguntas de las unidades 02 a 06.</p>
+<div class="exam-intro"><a class="btn primary" href="#quiz">Ir al simulacro del primer corte</a><span class="lab-sub" style="margin:0">${EXAM_SIZE} preguntas al azar entre ${cutUnits(1).reduce((n,u)=>n+u.quiz.length,0)}</span></div>
 ${KEY}
 <h2>Estructuras</h2>
 ${tbl(['Estructura','Indexación','Modificación','Inserción','Borrado','Búsqueda'],[
@@ -611,20 +611,22 @@ const HOME = () => `
 <section class="hero">
 <div class="hero-code"><div class="bar"><i></i><i></i><i></i><span>monticulo.py</span></div>${code(HERO_CODE)}</div>
 <h1>Estructuras de Datos desde cero</h1>
-<div class="hero-meta"><span>Primer corte</span><b>/</b><span>${UNITS.length} unidades</span><b>/</b><span>${CODE.P.length} retos de código</span><b>/</b><span>Juez de Python</span></div>
-<p class="sub2">Arreglos, listas, pilas, colas y montículos con simuladores, quices por unidad y ejercicios de parciales viejos. Escribe tu solución en Python y el juez te dice si es correcta y <strong>cuánto cuesta en Big O</strong>.</p>
-<div class="hero-ctas"><a class="btn primary" href="#u02">Empezar la unidad 02</a><a class="btn" href="#codigo">Punto de código</a><a class="btn" href="#arboles">Árboles binarios</a></div>
+<div class="hero-meta"><span>Dos cortes</span><b>/</b><span>${UNITS.length} unidades</span><b>/</b><span>${CODE.P.length} retos de código</span><b>/</b><span>Juez de Python</span></div>
+<p class="sub2">Primer corte: arreglos, listas, pilas, colas y montículos. Segundo corte: árboles de búsqueda, AVL y hashing. Con simuladores, quices por unidad y ejercicios de parciales viejos. Escribe tu solución en Python y el juez te dice si es correcta y <strong>cuánto cuesta en Big O</strong>.</p>
+<div class="hero-ctas"><a class="btn primary" href="#u02">Empezar el primer corte</a><a class="btn primary" href="#u07">Empezar el segundo corte</a><a class="btn" href="#codigo">Punto de código</a><a class="btn" href="#arboles">Árboles binarios</a></div>
 <p class="hero-foot">Creado por <a href="https://github.com/Joglo61" target="_blank" rel="noopener">@Joglo61</a> para el curso de Estructuras de Datos, UNAL Medellín</p>
 </section>
-<p class="lead">Teoría de las unidades 02 a 06, simuladores para ver cada estructura en acción y un quiz al final de cada unidad con la explicación de cada respuesta.</p>
+<p class="lead">Teoría de las unidades 02 a 09 en dos cortes, simuladores para ver cada estructura en acción y un quiz al final de cada unidad con la explicación de cada respuesta.</p>
 ${KEY}
 <h2>Cómo usar esta guía</h2>
-<ol><li>Lee una unidad completa y juega con su simulador.</li><li>Haz el quiz del final. Apruebas con 80 % o más.</li><li>Repite el quiz hasta aprobar; las preguntas cambian de orden.</li><li>Al final, haz el <a href="#resumen">simulacro general</a>: te dice qué unidad repasar.</li></ol>
+<ol><li>Lee una unidad completa y juega con su simulador.</li><li>Haz el quiz del final. Apruebas con 80 % o más.</li><li>Repite el quiz hasta aprobar; las preguntas cambian de orden.</li><li>Al final de cada corte, haz su simulacro (<a href="#resumen">primer corte</a>, <a href="#resumen2">segundo corte</a>): te dice qué unidad repasar.</li></ol>
 <p>Todo el curso se reduce a una pregunta: <b>¿cuánto cuesta cada operación en cada estructura?</b> Las cinco operaciones son siempre las mismas: indexación, modificación, inserción, borrado y búsqueda.</p>
-<h2>Unidades</h2>
-<div class="units">${UNITS.map(u => `<a class="unit-row" href="#${u.id}"><span class="idx">U${u.num}</span><span><b>${u.title}</b><small>${u.quiz.length} preguntas</small></span>${scoreBadge(u.id)}</a>`).join('')}<a class="unit-row" href="#resumen"><span class="idx">Σ</span><span><b>Resumen y simulacro general</b><small>${EXAM_SIZE} preguntas al azar de todas las unidades</small></span>${scoreBadge('final')}</a></div>
+<h2>Primer corte · unidades 02 a 06</h2>
+<div class="units">${cutUnits(1).map(u => `<a class="unit-row" href="#${u.id}"><span class="idx">U${u.num}</span><span><b>${u.title}</b><small>${u.quiz.length} preguntas</small></span>${scoreBadge(u.id)}</a>`).join('')}<a class="unit-row" href="#resumen"><span class="idx">Σ</span><span><b>Resumen y simulacro del primer corte</b><small>${EXAM_SIZE} preguntas al azar de las unidades 02 a 06</small></span>${scoreBadge('final')}</a></div>
+<h2>Segundo corte · unidades 07 a 09</h2>
+<div class="units">${cutUnits(2).map(u => `<a class="unit-row" href="#${u.id}"><span class="idx">U${u.num}</span><span><b>${u.title}</b><small>${u.quiz.length} preguntas</small></span>${scoreBadge(u.id)}</a>`).join('')}<a class="unit-row" href="#resumen2"><span class="idx">Σ</span><span><b>Resumen y simulacro del segundo corte</b><small>${EXAM_SIZE} preguntas al azar de las unidades 07 a 09</small></span>${scoreBadge('final2')}</a></div>
 <h2>Práctica con parciales</h2>
-<div class="units"><a class="unit-row" href="#p1"><span class="idx">N1</span><span><b>Nivel 1: ¿qué imprime y cuál es su Big O?</b><small>Selección múltiple</small></span>${scoreBadge('p1')}</a><a class="unit-row" href="#p2"><span class="idx">N2</span><span><b>Nivel 2: respuesta abierta</b><small>Salidas, Big O y montículos sin opciones</small></span>${scoreBadge('p2')}</a><a class="unit-row" href="#codigo"><span class="idx">N3</span><span><b>Punto de código</b><small>Escribes la solución y se califica sola</small></span><span></span></a><a class="unit-row" href="#arboles"><span class="idx">Á</span><span><b>Árboles binarios</b><small>Simulador y retos para dibujar montículos y árboles de búsqueda</small></span><span></span></a></div>
+<div class="units"><a class="unit-row" href="#p1"><span class="idx">N1</span><span><b>Primer corte, nivel 1: ¿qué imprime y cuál es su Big O?</b><small>Selección múltiple</small></span>${scoreBadge('p1')}</a><a class="unit-row" href="#p2"><span class="idx">N2</span><span><b>Primer corte, nivel 2: respuesta abierta</b><small>Salidas, Big O y montículos sin opciones</small></span>${scoreBadge('p2')}</a><a class="unit-row" href="#q1"><span class="idx">N1</span><span><b>Segundo corte, nivel 1: ¿qué imprime y cuál es su Big O?</b><small>Árboles, AVL y hashing, selección múltiple</small></span>${scoreBadge('q1')}</a><a class="unit-row" href="#q2"><span class="idx">N2</span><span><b>Segundo corte, nivel 2: respuesta abierta</b><small>Árboles, AVL y hashing sin opciones</small></span>${scoreBadge('q2')}</a><a class="unit-row" href="#codigo"><span class="idx">N3</span><span><b>Punto de código</b><small>Escribes la solución y se califica sola</small></span><span></span></a><a class="unit-row" href="#parcial"><span class="idx">MP</span><span><b>Modo parcial</b><small>Simulacro con cronómetro, uno por cada corte</small></span><span></span></a><a class="unit-row" href="#arboles"><span class="idx">Á</span><span><b>Diseñador de árboles</b><small>Simulador y retos para dibujar montículos y árboles</small></span><span></span></a></div>
 <h2>Cómo se mide el costo</h2>
 <p>Se cuenta cada operación elemental como 1 (asignar, comparar, sumar) y se arma f(N). Luego se queda el término dominante: f(N) = 2 + 4·log₂N + 1 → [[O(log₂N)]].</p>
 <ul><li>Un ciclo de N vueltas con c operaciones aporta c·N.</li><li>Dos ciclos anidados con j desde i+1 aportan N(N−1)/2.</li><li>Un ciclo que parte el problema a la mitad aporta log₂N.</li></ul>

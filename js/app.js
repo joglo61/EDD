@@ -2,30 +2,32 @@
 function renderNav(){
   const cur = location.hash.slice(1) || 'inicio';
   const link = (id, num, kick, label, badge) => `<a href="#${id}" class="${cur === id ? 'on' : ''}"${cur === id ? ' aria-current="page"' : ''}><span class="num">${num}</span><span class="nlbl"><span class="kick">${kick}</span><span class="ttl">${label}</span></span>${badge}</a>`;
+  const cutLinks = c => cutUnits(c).map(u => link(u.id, u.num, 'Unidad ' + u.num, u.short, scoreBadge(u.id))).join('') +
+    link(CUT[c].hash, 'Σ', 'Simulacro', 'Resumen y simulacro', scoreBadge(CUT[c].fin)) +
+    link(c === 1 ? 'p1' : 'q1', 'N1', 'Nivel 1', '¿Qué imprime? Opciones', scoreBadge(c === 1 ? 'p1' : 'q1')) +
+    link(c === 1 ? 'p2' : 'q2', 'N2', 'Nivel 2', 'Respuesta abierta', scoreBadge(c === 1 ? 'p2' : 'q2'));
   document.getElementById('nav').innerHTML = link('inicio', '~', 'Inicio', 'Cómo usar la guía', '<span></span>') +
-    '<div class="sep"></div><div class="grp">Teoría</div>' +
-    UNITS.map(u => link(u.id, u.num, 'Unidad ' + u.num, u.short, scoreBadge(u.id))).join('') +
-    link('resumen', 'Σ', 'Simulacro', 'Resumen y simulacro', scoreBadge('final')) +
-    '<div class="sep"></div><div class="grp">Práctica</div>' +
+    '<div class="sep"></div><div class="grp">Primer corte · unidades 02 a 06</div>' + cutLinks(1) +
+    '<div class="sep"></div><div class="grp">Segundo corte · unidades 07 a 09</div>' + cutLinks(2) +
+    '<div class="sep"></div><div class="grp">Práctica de los dos cortes</div>' +
     link('practica', 'P', 'Parciales', 'Ejercicios de parciales', '<span></span>') +
-    link('p1', 'N1', 'Nivel 1', '¿Qué imprime? Opciones', scoreBadge('p1')) +
-    link('p2', 'N2', 'Nivel 2', 'Respuesta abierta', scoreBadge('p2')) +
     link('codigo', '{}', 'Código', 'Punto de código', '<span></span>') +
     link('parcial', 'MP', 'Examen', 'Modo parcial', '<span></span>') +
     link('arboles', 'Á', 'Diseñador', 'Árboles binarios', '<span></span>');
-  const ids = [...UNITS.map(u => u.id), 'final', 'p1', 'p2'];
+  const ids = [...UNITS.map(u => u.id), 'final', 'final2', 'p1', 'p2', 'q1', 'q2'];
   const passed = ids.filter(id => best(id) >= 80).length;
   document.getElementById('progTxt').textContent = `${passed} de ${ids.length} pruebas aprobadas`;
   document.getElementById('meter').innerHTML = ids.map(id => `<span class="${best(id) >= 80 ? 'on' : ''}"></span>`).join('');
 }
+let LASTID = '';
 function route(){
   if (PTIMER){ clearInterval(PTIMER); PTIMER = null; }
   let id = location.hash.slice(1) || 'inicio';
-  if (id === 'quiz'){ const q = document.getElementById('quiz'); if (q){ q.scrollIntoView({behavior:'smooth'}); history.replaceState(null, '', '#resumen'); return; } id = 'resumen'; }
+  if (id === 'quiz'){ const q = document.getElementById('quiz'); if (q){ q.scrollIntoView({behavior:'smooth'}); history.replaceState(null, '', '#' + (LASTID || 'resumen')); return; } id = 'resumen'; }
   const v = document.getElementById('view');
   const u = UNITS.find(x => x.id === id);
   if (u){
-    v.innerHTML = `<div class="page">` + chips(`<p class="kicker">Unidad ${u.num} de 06</p>${arrTitle(u.title)}<p class="lead">${u.lead}</p>${KEY}${u.body()}`) + linesHTML(u) + `<section class="quiz" id="quiz"></section><section class="reto" id="retoBox"></section><p class="foot">Guía basada en el material de clase de Estructuras de Datos, unidad ${u.num}.</p></div>`;
+    v.innerHTML = `<div class="page">` + chips(`<p class="kicker">Unidad ${u.num} · ${u.corte === 1 ? 'Primer' : 'Segundo'} corte</p>${arrTitle(u.title)}<p class="lead">${u.lead}</p>${KEY}${u.body()}`) + linesHTML(u) + `<section class="quiz" id="quiz"></section><section class="reto" id="retoBox"></section><p class="foot">Guía basada en el material de clase de Estructuras de Datos, unidad ${u.num}.</p></div>`;
     renderQuiz(unitQuiz(u), false);
     const rc = CODE.P.find(c => c.unit === u.id);
     if (rc) renderCode(rc, document.getElementById('retoBox')); else document.getElementById('retoBox').remove();
@@ -37,6 +39,9 @@ function route(){
   } else if (id === 'resumen'){
     v.innerHTML = `<div class="page">` + chips(SUMMARY()) + `<section class="quiz" id="quiz"></section></div>`;
     renderQuiz(examQuiz(), true);
+  } else if (id === 'resumen2'){
+    v.innerHTML = `<div class="page">` + chips(SUMMARY2()) + `<section class="quiz" id="quiz"></section></div>`;
+    renderQuiz(examQuiz(2), true);
   } else if (id === 'practica'){
     v.innerHTML = `<div class="page">` + chips(PRACTICA()) + `</div>`;
   } else if (id === 'arboles'){
@@ -52,9 +57,14 @@ function route(){
     renderP1();
   } else if (id === 'p2'){
     renderP2();
+  } else if (id === 'q1'){
+    renderP1(2);
+  } else if (id === 'q2'){
+    renderP2(2);
   } else {
     v.innerHTML = `<div class="page">` + chips(HOME()) + `</div>`;
   }
+  LASTID = id;
   renderNav();
   window.scrollTo(0, 0);
 }

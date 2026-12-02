@@ -131,15 +131,8 @@ function retoCard(u){
 }
 function CODIGO(){
   return `<p class="kicker">Práctica</p>${arrTitle('Código')}
-<p class="lead">${CODE.P.length} problemas de diseño: los de los parciales y otros nuevos con el mismo estilo. Escribes la solución en Python, se ejecuta en tu navegador y se califica sola.</p>
-<h2>De los parciales</h2>
-<div class="units">${CODE.P.filter(c => c.id[0] === 'c').map(c => `<a class="unit-row" href="#${c.id}"><span class="idx">${c.id.toUpperCase()}</span><span><b>${c.title}</b><small>${c.src}, meta ${c.tlabel}</small></span>${scoreBadge(c.id)}</a>`).join('')}</div>
-<h2>Retos por unidad: Tienda Minas</h2>
-<p>Un mismo problema que crece con el curso. Cada versión agrega un requisito que se resuelve mejor con el tema de esa unidad.</p>
-<div class="units">${CODE.P.filter(c => c.id[0] === 'r').map(c => `<a class="unit-row" href="#${c.unit}"><span class="idx">U${c.unit.slice(1)}</span><span><b>${c.title}</b><small>Meta ${c.tlabel}</small></span>${scoreBadge(c.id)}</a>`).join('')}</div>
-<h2>Nuevos, con el mismo estilo</h2>
-<p>Problemas diseñados para esta guía con los temas del curso: pilas, colas, bicolas, montículos y búsqueda binaria.</p>
-<div class="units">${CODE.P.filter(c => c.id[0] === 'd').map(c => `<a class="unit-row" href="#${c.id}"><span class="idx">${c.id.toUpperCase()}</span><span><b>${c.title}</b><small>Meta ${c.tlabel}</small></span>${scoreBadge(c.id)}</a>`).join('')}</div>
+<p class="lead">${CODE.P.length} problemas de diseño, separados por corte: los de los parciales y otros nuevos con el mismo estilo. Escribes la solución en Python, se ejecuta en tu navegador y se califica sola.</p>
+${[1, 2].map(k => { const L = CODE.P.filter(c => (c.corte || 1) === k); const row = c => `<a class="unit-row" href="#${c.unit || c.id}"><span class="idx">${c.unit ? 'U' + c.unit.slice(1) : c.id.toUpperCase()}</span><span><b>${c.title}</b><small>${c.unit ? '' : c.src + ', '}meta ${c.tlabel}</small></span>${scoreBadge(c.id)}</a>`; const g = p => L.filter(c => c.id[0] === p); return `<h2>${k === 1 ? 'Primer corte · unidades 02 a 06' : 'Segundo corte · unidades 07 a 09'}</h2>` + (g('c').length ? `<h3>De los parciales</h3><div class="units">${g('c').map(row).join('')}</div>` : '') + `<h3>Retos por unidad: Tienda Minas</h3>${k === 1 ? '<p>Un mismo problema que crece con el curso. Cada versión agrega un requisito que se resuelve mejor con el tema de esa unidad.</p>' : ''}<div class="units">${g('r').map(row).join('')}</div><h3>Nuevos, con el mismo estilo</h3><p>${k === 1 ? 'Pilas, colas, bicolas, montículos y búsqueda binaria.' : 'Árboles de búsqueda, hashing y conjuntos.'}</p><div class="units">${g('d').map(row).join('')}</div>`; }).join('')}
 <h2>Colores del código</h2><p>Cada parte del código tiene su color:</p>${LEGEND}
 <h2>Cómo se califica</h2>
 <ul><li><b>60 %: que imprima lo correcto.</b> Se compara tu salida con la de una solución de referencia en varias pruebas. Si fallan algunas, recibes la parte proporcional.</li>
@@ -150,11 +143,11 @@ function CODIGO(){
 function renderCode(c, host){
   const inline = !!host;
   const v = host || document.getElementById('view');
-  const grp = CODE.P.filter(x => x.id[0] === c.id[0]);
+  const grp = CODE.P.filter(x => x.id[0] === c.id[0] && (x.corte || 1) === (c.corte || 1));
   const i = grp.indexOf(c);
   const key = 'edd-code-' + c.id;
   const draft = store.get(key, c.starter);
-  v.innerHTML = `${inline ? `<h2>Reto de programación</h2><p class="src">${c.src}</p><h3 class="rtitle">${c.title}</h3>` : `<div class="page"><p class="kicker">${c.unit ? 'Reto de programación de la unidad ' + c.unit.slice(1) : 'Punto de código ' + (i + 1) + ' de ' + grp.length}</p><h1 class="ctitle">${c.title}</h1><p class="src">${c.src}</p>`}
+  v.innerHTML = `${inline ? `<h2>Reto de programación</h2><p class="src">${c.src}</p><h3 class="rtitle">${c.title}</h3>` : `<div class="page"><p class="kicker">${c.unit ? 'Reto de programación de la unidad ' + c.unit.slice(1) : (c.corte === 2 ? 'Segundo corte, punto' : 'Punto') + ' de código ' + (i + 1) + ' de ' + grp.length}</p><h1 class="ctitle">${c.title}</h1><p class="src">${c.src}</p>`}
   <div class="stmt">${c.stmt}</div>
   <div class="ex"><div><p>Ejemplo de entrada</p><pre>${esc(c.example_in)}</pre></div><div><p>Ejemplo de salida</p><pre>${esc(c.example_out)}</pre></div></div>
   <span class="goal">Meta: ${c.tlabel}</span>

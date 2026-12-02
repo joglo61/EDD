@@ -357,6 +357,6 @@ function initHS(){
 }
 
 function initExamples(id){
-  const run = {u02: [initArr], u03: [initJos], u04: [initBin, initCost], u05: [initLL], u06: [initHS]}[id] || [];
+  const run = {u02: [initArr], u03: [initJos], u04: [initBin, initCost], u05: [initLL], u06: [initHS], u07: [initBst], u08: [initAvl], u09: [initHash, initBday, initSets]}[id] || [];
   run.forEach(f => f());
 }

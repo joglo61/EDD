@@ -13,20 +13,31 @@ function codeCard(x){
   return `<h3>${x.title}</h3><p class="src">${x.src.startsWith('Nuevo') ? 'Ejercicio nuevo, diseñado para la guía' : 'Basado en: ' + x.src}</p>${x.code ? `<pre class="drac">${hl(x.code)}</pre>` : ''}${x.inp ? `<p class="inp">${x.code ? 'Entrada' : 'Enunciado'}</p><pre class="in">${esc(x.inp)}</pre>` : ''}`;
 }
 function PRACTICA(){
+  const n = (L, c) => L.filter(x => (x.corte || 1) === c).length;
   return `<p class="kicker">Práctica</p>${arrTitle('Parciales')}
-<p class="lead">Ejercicios basados en los 8 parciales del curso (2022-2 a 2026-1) y otros nuevos con el mismo estilo. Todas las respuestas se calcularon ejecutando el código.</p>
+<p class="lead">Ejercicios basados en los 8 parciales del curso (2022-2 a 2026-1) y otros nuevos con el mismo estilo. Cada corte tiene sus propios ejercicios. Todas las respuestas se calcularon ejecutando el código.</p>
+<h2>Primer corte · unidades 02 a 06</h2>
 <div class="units">
-<a class="unit-row" href="#p1"><span class="idx">N1</span><span><b>Nivel 1: ¿qué imprime y cuál es su Big O?</b><small>${PRAC.L1.length} códigos, selección múltiple</small></span>${scoreBadge('p1')}</a>
-<a class="unit-row" href="#p2"><span class="idx">N2</span><span><b>Nivel 2: respuesta abierta</b><small>${PRAC.L2.length} ejercicios sin opciones, más difíciles</small></span>${scoreBadge('p2')}</a>
-<a class="unit-row" href="#codigo"><span class="idx">N3</span><span><b>Punto de código</b><small>Escribes la solución y se califica sola</small></span><span></span></a><a class="unit-row" href="#arboles"><span class="idx">Á</span><span><b>Árboles binarios</b><small>Simulador y retos para dibujar montículos y árboles de búsqueda</small></span><span></span></a>
+<a class="unit-row" href="#p1"><span class="idx">N1</span><span><b>Nivel 1: ¿qué imprime y cuál es su Big O?</b><small>${n(PRAC.L1, 1)} códigos, selección múltiple</small></span>${scoreBadge('p1')}</a>
+<a class="unit-row" href="#p2"><span class="idx">N2</span><span><b>Nivel 2: respuesta abierta</b><small>${n(PRAC.L2, 1)} ejercicios sin opciones, más difíciles</small></span>${scoreBadge('p2')}</a>
+</div>
+<h2>Segundo corte · unidades 07 a 09</h2>
+<div class="units">
+<a class="unit-row" href="#q1"><span class="idx">N1</span><span><b>Nivel 1: ¿qué imprime y cuál es su Big O?</b><small>${n(PRAC.L1, 2)} códigos de árboles, hashing y conjuntos, selección múltiple</small></span>${scoreBadge('q1')}</a>
+<a class="unit-row" href="#q2"><span class="idx">N2</span><span><b>Nivel 2: respuesta abierta</b><small>${n(PRAC.L2, 2)} ejercicios sin opciones: ABB, AVL, hashing y conjuntos</small></span>${scoreBadge('q2')}</a>
+</div>
+<h2>De los dos cortes</h2>
+<div class="units">
+<a class="unit-row" href="#codigo"><span class="idx">N3</span><span><b>Punto de código</b><small>Escribes la solución y se califica sola</small></span><span></span></a><a class="unit-row" href="#parcial"><span class="idx">MP</span><span><b>Modo parcial</b><small>Simulacro con cronómetro: uno por cada corte</small></span><span></span></a><a class="unit-row" href="#arboles"><span class="idx">Á</span><span><b>Diseñador de árboles</b><small>Simulador y retos para dibujar montículos y árboles de búsqueda</small></span><span></span></a>
 </div>
 <h2>Qué evalúa el profesor</h2>
-<ul><li>Prueba de escritorio de un código con deque, heapq, bisect o listas, y su Big O.</li><li>Dibujar un montículo tras insertar y sacar elementos.</li><li>Diseñar un algoritmo eficiente (40 a 50 % de la nota).</li></ul>
+<ul><li>Prueba de escritorio de un código con deque, heapq, bisect o listas (primer corte), con ABB, AVL, tablas hash o conjuntos (segundo corte), y su Big O.</li><li>Dibujar un montículo, un árbol de búsqueda o un AVL tras insertar y borrar elementos.</li><li>Diseñar un algoritmo eficiente (40 a 50 % de la nota).</li></ul>
 <p>Cómo responder en el nivel 2: escribe la salida tal cual (espacios o saltos de línea dan igual). Big O como <code>N log N</code>, <code>n^2</code> o <code>O(N²)</code>. Arreglos como <code>[1, 4, 2]</code> o <code>1 4 2</code>.</p>`;
 }
-function renderP1(){
+function renderP1(c = 1){
   const v = document.getElementById('view');
-  const items = PRAC.L1;
+  const items = PRAC.L1.filter(x => (x.corte || 1) === c);
+  const sid = c === 1 ? 'p1' : 'q1', nx = c === 1 ? '#p2' : '#q2', cn = c === 1 ? 'primer' : 'segundo';
   const total = items.length * 2;
   let done = 0, ok = 0;
   const mk = (x, kind) => {
@@ -34,8 +45,8 @@ function renderP1(){
     const order = shuffle(opts.map((t, k) => k));
     return `<div class="sub" data-kind="${kind}" data-a="${order.indexOf(a)}"><p>${kind === 'o' ? '¿Qué imprime? (en una línea, separado por espacios)' : '¿Cuál es su Big O?'}</p><div class="opts mono">${order.map((k, i) => `<button class="opt" data-k="${i}"><span class="l">${'ABCDE'[i]}</span><span>${esc(opts[k])}</span></button>`).join('')}</div><div class="why-slot"></div></div>`;
   };
-  v.innerHTML = `<div class="page"><p class="kicker">Práctica, nivel 1</p>${arrTitle('Nivel 1')}<p class="lead">Para cada código elige la salida y su Big O. Cada código vale dos puntos.</p>
-  <div class="pbar"><span id="pscore">0 de ${total} respondidas</span><a href="#p2">Ir al nivel 2</a></div>
+  v.innerHTML = `<div class="page"><p class="kicker">Práctica, ${cn} corte, nivel 1</p>${arrTitle('Nivel 1')}<p class="lead">Para cada código elige la salida y su Big O. Cada código vale dos puntos.</p>
+  <div class="pbar"><span id="pscore">0 de ${total} respondidas</span><a href="${nx}">Ir al nivel 2</a></div>
   ${items.map((x, n) => `<div class="pcard" data-n="${n}"><p class="src">Código ${n + 1} de ${items.length}</p>${codeCard(x)}${mk(x, 'o')}${mk(x, 'b')}</div>`).join('')}
   <div class="result" id="qres" aria-live="polite"></div></div>`;
   v.querySelectorAll('.pcard').forEach(card => {
@@ -51,10 +62,10 @@ function renderP1(){
         document.getElementById('pscore').textContent = `${ok} correctas de ${done}, faltan ${total - done}`;
         if (done === total){
           const pct = Math.round(ok / total * 100);
-          saveBest('p1', pct);
+          saveBest(sid, pct);
           const r = document.getElementById('qres'); r.classList.add('show');
-          r.innerHTML = `<strong>${ok} de ${total} (${pct} %)</strong><p>${pct >= 80 ? 'Listo para el nivel 2.' : 'Repasa las explicaciones y repite.'}</p><div class="row"><button class="primary" id="qretry">Repetir con opciones en otro orden</button><a class="btn" href="#p2">Ir al nivel 2</a></div>`;
-          document.getElementById('qretry').addEventListener('click', () => { renderP1(); window.scrollTo(0, 0); });
+          r.innerHTML = `<strong>${ok} de ${total} (${pct} %)</strong><p>${pct >= 80 ? 'Listo para el nivel 2.' : 'Repasa las explicaciones y repite.'}</p><div class="row"><button class="primary" id="qretry">Repetir con opciones en otro orden</button><a class="btn" href="${nx}">Ir al nivel 2</a></div>`;
+          document.getElementById('qretry').addEventListener('click', () => { renderP1(c); window.scrollTo(0, 0); });
           renderNav();
         }
       }));
@@ -66,12 +77,13 @@ function checkPart(p, val){
   if (p.t === 'bigo') return p.acc.includes(canonO(val));
   return toks(val) === p.ans;
 }
-function renderP2(){
+function renderP2(c = 1){
   const v = document.getElementById('view');
-  const items = PRAC.L2;
+  const items = PRAC.L2.filter(x => (x.corte || 1) === c);
+  const sid = c === 1 ? 'p2' : 'q2', cn = c === 1 ? 'primer' : 'segundo';
   const state = items.map(x => x.parts.map(() => false));
   const total = state.flat().length;
-  v.innerHTML = `<div class="page"><p class="kicker">Práctica, nivel 2</p>${arrTitle('Nivel 2')}<p class="lead">Sin opciones. Escribe la salida exacta, el Big O o el arreglo del montículo y pulsa Revisar. Si te trabas, abre la solución paso a paso.</p>
+  v.innerHTML = `<div class="page"><p class="kicker">Práctica, ${cn} corte, nivel 2</p>${arrTitle('Nivel 2')}<p class="lead">Sin opciones. Escribe la salida exacta, el Big O o el arreglo del montículo y pulsa Revisar. Si te trabas, abre la solución paso a paso.</p>
   <div class="pbar"><span id="pscore">0 de ${total} respuestas correctas</span><a href="#practica">Volver a Práctica</a></div>
   ${items.map((x, n) => `<div class="pcard" data-n="${n}"><p class="src">Ejercicio ${n + 1} de ${items.length}</p>${codeCard(x)}
   ${x.parts.map((p, k) => `<div class="field" data-k="${k}"><label for="f${n}_${k}">${p.label}</label>${p.t === 'out' ? `<textarea id="f${n}_${k}" spellcheck="false"></textarea>` : `<input id="f${n}_${k}" autocomplete="off" spellcheck="false" placeholder="${p.t === 'bigo' ? 'ej. N log N' : 'ej. [1, 4, 2]'}">`}<p class="msg"></p></div>`).join('')}
@@ -80,7 +92,7 @@ function renderP2(){
   const upd = () => {
     const ok = state.flat().filter(Boolean).length;
     document.getElementById('pscore').textContent = `${ok} de ${total} respuestas correctas`;
-    saveBest('p2', Math.round(ok / total * 100)); renderNav();
+    saveBest(sid, Math.round(ok / total * 100)); renderNav();
   };
   v.querySelectorAll('.pcard').forEach(card => {
     const n = +card.dataset.n, x = items[n];

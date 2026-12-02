@@ -414,10 +414,17 @@ def features(spec, code):
     by = {}
     funcs = {}
     aug = 0
+    usesset = tree_ = False
     for n in _ast.walk(tree):
+        if isinstance(n, (_ast.Set, _ast.Dict, _ast.SetComp, _ast.DictComp)):
+            usesset = True
+        elif isinstance(n, _ast.Attribute) and n.attr in ('left', 'right'):
+            tree_ = True
         if isinstance(n, _ast.Call):
             if isinstance(n.func, _ast.Name):
                 calls.add(n.func.id)
+                if n.func.id in ('set', 'dict', 'defaultdict', 'Counter', 'frozenset'):
+                    usesset = True
             elif isinstance(n.func, _ast.Attribute):
                 attrs.add(n.func.attr)
                 if isinstance(n.func.value, _ast.Name):
@@ -453,7 +460,7 @@ def features(spec, code):
     lines = [l for l in code.split('\n') if l.strip() and not l.strip().startswith('#')]
     return {'ok': True, 'calls': sorted(calls), 'attrs': sorted(attrs), 'imports': sorted(imports), 'strs': sorted(strs)[:40],
             'nfor': nfor, 'nwhile': nwhile, 'brk': brk, 'halving': halving, 'twoptr': twoptr, 'aug': aug,
-            'funcs': funcs, 'stacks': stacks, 'comments': sum(1 for l in code.split('\n') if '#' in l), 'lines': len(lines)}
+            'funcs': funcs, 'usesset': usesset, 'tree': tree_, 'stacks': stacks, 'comments': sum(1 for l in code.split('\n') if '#' in l), 'lines': len(lines)}
 `;
 
 /* ---------- Interfaz ---------- */

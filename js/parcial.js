@@ -5,12 +5,13 @@ const PCFG = {min: 120, nCode: 2, nQ: 10, wCode: 35, wQ: 30};
 const PKEY = 'edd-parcial', PHIST = 'edd-parcial-hist';
 let PTIMER = null;
 
-function newParcial(){
-  const pool = UNITS.flatMap(u => u.quiz.map((q, i) => ({u: u.id, i})));
+function newParcial(corte = 1){
+  const us = UNITS.filter(u => (u.corte || 1) === corte);
+  const pool = us.flatMap(u => u.quiz.map((q, i) => ({u: u.id, i})));
   const qs = shuffle(pool).slice(0, PCFG.nQ).map(x => ({...x, order: shuffle(UNITS.find(u => u.id === x.u).quiz[x.i].o.map((_, k) => k)), pick: null}));
-  const codes = shuffle(CODE.P.map(c => c.id)).slice(0, PCFG.nCode).map(id => ({id, code: ''}));
+  const codes = shuffle(CODE.P.filter(c => (c.corte || 1) === corte).map(c => c.id)).slice(0, PCFG.nCode).map(id => ({id, code: ''}));
   const now = Date.now();
-  return {start: now, end: now + PCFG.min * 60000, qs, codes, result: null};
+  return {start: now, end: now + PCFG.min * 60000, corte, qs, codes, result: null};
 }
 const pq = x => UNITS.find(u => u.id === x.u).quiz[x.i];
 const pUnit = x => UNITS.find(u => u.id === x.u);
@@ -33,18 +34,18 @@ function parcialHome(v){
 <p class="lead">Un simulacro con las condiciones del examen. Cada intento es distinto: todo sale al azar.</p>
 <div class="pcard">
 <ul class="prules">
-<li><b>${PCFG.nCode} problemas de código</b> al azar entre los ${CODE.P.length} de la guía (${PCFG.wCode} % cada uno).</li>
-<li><b>${PCFG.nQ} preguntas de teoría</b> al azar entre las ${UNITS.reduce((n, u) => n + u.quiz.length, 0)} de las unidades, con las opciones en otro orden (${PCFG.wQ} %).</li>
+<li><b>${PCFG.nCode} problemas de código</b> al azar entre los del corte que elijas: ${CODE.P.filter(c => (c.corte || 1) === 1).length} del primero o ${CODE.P.filter(c => c.corte === 2).length} del segundo (${PCFG.wCode} % cada uno).</li>
+<li><b>${PCFG.nQ} preguntas de teoría</b> al azar entre las de las unidades del corte (${[1, 2].map(k => UNITS.filter(u => (u.corte || 1) === k).reduce((n, u) => n + u.quiz.length, 0)).join(' y ')} en total), con las opciones en otro orden (${PCFG.wQ} %).</li>
 <li><b>${PCFG.min} minutos.</b> Al acabarse el tiempo se entrega solo.</li>
 <li><b>Sin ayudas:</b> el editor es texto plano, sin colores ni cierre automático. No hay pistas, ni «Estoy atascado», ni ejecución del código. Escribe todo, incluida la lectura de la entrada, como en la hoja.</li>
 <li>Al entregar se califica igual que los retos (60 % salida correcta, 40 % eficiencia) y ves tu nota sobre 5,0.</li>
 <li>Si cierras la página, el parcial sigue corriendo y tus respuestas quedan guardadas.</li>
 </ul>
-<button class="primary" id="pStart">Empezar parcial</button>
+<div class="row"><button class="primary" id="pStart1">Parcial del primer corte (02 a 06)</button><button class="primary" id="pStart2">Parcial del segundo corte (07 a 09)</button></div>
 </div>
-${H.length ? `<h2>Tus intentos</h2><table class="phist"><thead><tr><th>Fecha</th><th>Nota</th><th>Teoría</th><th>Código</th><th>Tiempo</th></tr></thead><tbody>${H.slice().reverse().map(h => `<tr><td>${new Date(h.at).toLocaleString('es-CO', {dateStyle: 'medium', timeStyle: 'short'})}</td><td class="${h.pct >= 60 ? 'ok' : 'no'}"><b>${nota5(h.pct)}</b></td><td>${h.q}/${PCFG.nQ}</td><td>${h.codes.join(' · ')}</td><td>${h.mins} min</td></tr>`).join('')}</tbody></table>` : ''}
+${H.length ? `<h2>Tus intentos</h2><table class="phist"><thead><tr><th>Fecha</th><th>Corte</th><th>Nota</th><th>Teoría</th><th>Código</th><th>Tiempo</th></tr></thead><tbody>${H.slice().reverse().map(h => `<tr><td>${new Date(h.at).toLocaleString('es-CO', {dateStyle: 'medium', timeStyle: 'short'})}</td><td>${h.corte || 1}</td><td class="${h.pct >= 60 ? 'ok' : 'no'}"><b>${nota5(h.pct)}</b></td><td>${h.q}/${PCFG.nQ}</td><td>${h.codes.join(' · ')}</td><td>${h.mins} min</td></tr>`).join('')}</tbody></table>` : ''}
 </div>`;
-  document.getElementById('pStart').onclick = () => { store.set(PKEY, newParcial()); renderParcial(); window.scrollTo(0, 0); };
+  [1, 2].forEach(k => { document.getElementById('pStart' + k).onclick = () => { store.set(PKEY, newParcial(k)); renderParcial(); window.scrollTo(0, 0); }; });
 }
 
 function parcialExam(v, P){
@@ -53,7 +54,7 @@ function parcialExam(v, P){
   v.innerHTML = `<div class="pbar" id="pbar"><span class="ptime" id="ptime" aria-live="off"></span><span class="pprog" id="pprog"></span><span class="pjump"><a href="#" data-to="pT">Teoría</a>${P.codes.map((_, k) => `<a href="#" data-to="pC${k}">Problema ${k + 1}</a>`).join('')}</span><button class="primary" id="pSend">Entregar</button></div>
 <div class="pconfirm" id="pConf" hidden><span id="pConfTxt"></span><button class="primary" id="pYes">Sí, entregar</button><button id="pNo">Seguir respondiendo</button></div>
 <div class="page pexam">
-<p class="kicker">Modo parcial</p>
+<p class="kicker">Modo parcial, ${P.corte === 2 ? "segundo" : "primer"} corte</p>
 <section id="pT"><h2>Parte 1: teoría <small>${PCFG.wQ} %</small></h2><p class="lab-sub">Elige una opción por pregunta. Puedes cambiarla hasta entregar.</p>
 ${P.qs.map((x, n) => { const q = pq(x); return `<div class="q" data-n="${n}"><p class="q-text"><span class="qn">${n + 1}.</span><span>${q.q}</span></p><div class="opts">${x.order.map((k, j) => `<button class="opt${x.pick === k ? ' sel' : ''}" data-k="${k}" aria-pressed="${x.pick === k}"><span class="l">${'ABCD'[j]}</span><span>${q.o[k]}</span></button>`).join('')}</div></div>`; }).join('')}
 </section>
@@ -137,7 +138,7 @@ async function parcialGrade(v, P, auto){
   P.result = {pct, qOk, codes, auto};
   store.set(PKEY, P);
   const H = store.get(PHIST, []);
-  H.push({at: P.sent, pct, q: qOk, codes: codes.map(c => c.score + ' %'), mins: Math.max(1, Math.round((P.sent - P.start) / 60000))});
+  H.push({at: P.sent, corte: P.corte || 1, pct, q: qOk, codes: codes.map(c => c.score + ' %'), mins: Math.max(1, Math.round((P.sent - P.start) / 60000))});
   store.set(PHIST, H.slice(-20));
   parcialResult(v, P);
 }
@@ -157,7 +158,7 @@ ${R.codes.map((c, k) => { const p = CODE.P.find(x => x.id === c.id); const src =
 ${P.qs.map((x, n) => { const q = pq(x), ok = x.pick === q.a, L = k => 'ABCD'[x.order.indexOf(k)]; return `<div class="q pq ${ok ? 'good' : 'bad'}"><p class="q-text"><span class="qn">${n + 1}.</span><span>${q.q}<span class="q-tag">Unidad ${pUnit(x).num}</span></span></p><p class="pans">${ok ? '<b class="ok">Correcta.</b>' : `<b class="no">${x.pick === null ? 'Sin responder.' : 'Incorrecta.'}</b>`} ${x.pick !== null && !ok ? `Marcaste la ${L(x.pick)}: ${q.o[x.pick]}. ` : ''}La respuesta es la ${L(q.a)}: ${q.o[q.a]}.</p><div class="why">${q.w}</div></div>`; }).join('')}
 <div class="row"><button class="primary" id="pNew">Nuevo parcial</button><button id="pHome">Ver mis intentos</button></div>
 </div>`;
-  document.getElementById('pNew').onclick = () => { store.set(PKEY, newParcial()); renderParcial(); window.scrollTo(0, 0); };
+  document.getElementById('pNew').onclick = () => { store.set(PKEY, newParcial(P.corte || 1)); renderParcial(); window.scrollTo(0, 0); };
   document.getElementById('pHome').onclick = () => { store.set(PKEY, null); renderParcial(); window.scrollTo(0, 0); };
 }
 
@@ -173,6 +174,12 @@ const SEEN = {
   deque: f => f.calls.includes('deque') || f.attrs.includes('popleft'),
   monotona: f => f.stacks.length > 0 && f.nwhile > 0,
   heap: f => f.imports.includes('heapq') || f.calls.some(x => x.startsWith('heap')),
+  conjunto: f => f.usesset,
+  diccionario: f => f.usesset,
+  tupla_hash: f => f.usesset && f.calls.includes('tuple'),
+  abb: f => f.tree,
+  abb_sucesor: f => f.imports.includes('bisect') || f.calls.some(x => x.startsWith('bisect')) || f.tree,
+  hash: f => f.usesset || f.calls.includes('range'),
 };
 const SEEN_TXT = {
   binaria: 'Usas búsqueda binaria (partir el rango a la mitad), la idea clave de este problema.',
@@ -185,6 +192,12 @@ const SEEN_TXT = {
   deque: 'Usas deque, que saca y mete por los dos extremos en O(1).',
   monotona: 'Usas un while que saca de la pila mientras se cumple la condición: es el patrón de pila monótona.',
   heap: 'Usas heapq (montículo), la estructura indicada para este problema.',
+  conjunto: 'Usas un conjunto o diccionario: pertenencia en O(1) en vez de recorrer una lista.',
+  diccionario: 'Usas un diccionario para contar por clave en O(1).',
+  tupla_hash: 'Conviertes las filas en tuplas para poder guardarlas en un conjunto.',
+  abb: 'Construyes el árbol con nodos que tienen left y right.',
+  abb_sucesor: 'Buscas el siguiente mayor con una búsqueda ordenada, no recorriendo todo.',
+  hash: 'Usas una posición x % M, la idea de la tabla hash.',
 };
 function codeFeedback(c, src, r){
   const nd = NEEDS[c.id] || {con: [], edge: '', tgt: [1, 0]};

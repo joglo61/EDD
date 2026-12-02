@@ -1,6 +1,6 @@
 # EDD
 
-Estructuras de Datos interactivo, primer corte (unidades 02 a 06).
+Estructuras de Datos interactivo, dos cortes: primero (unidades 02 a 06) y segundo (unidades 07 a 09).
 
 Página en vivo: https://edd-unal.vercel.app
 
@@ -13,7 +13,13 @@ js/utils.js         utilidades, progreso y resaltado de código
 js/contenido.js     teoría de las unidades, resumen e inicio
 js/quiz.js          quices y simulacro
 js/simuladores.js   simuladores de la teoría
-js/ejemplos.js      ejemplos interactivos por tema
+js/ejemplos.js       ejemplos interactivos por tema
+js/ejemplos2.js      simuladores del segundo corte: ABB, AVL, hashing, cumpleaños y conjuntos
+js/contenido2.js     unidades 07 a 09, quiz, pistas y resumen del segundo corte
+js/lineas2.js        código explicado línea a línea del segundo corte
+js/practica2.js      Nivel 1 y Nivel 2 del segundo corte (rutas #q1 y #q2)
+js/codigo2.js        retos de código del segundo corte
+js/ayuda2.js         Antes de programar y fichas del segundo corte
 js/lineas.js        código explicado línea a línea
 js/practica.js      Nivel 1 y Nivel 2
 js/editor.js        editor de código (CodeMirror 6 empaquetado; fuente en tools/editor-src.js)
