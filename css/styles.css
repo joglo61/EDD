@@ -749,3 +749,6 @@ nav .cutsw a.on small{color:var(--paper);opacity:.75}
 .trz td:last-child{font-family:var(--font-mono);font-size:12.5px;word-break:break-word}
 .ayu .lps{white-space:pre;overflow-x:auto;font-size:13px;margin:6px 0}
 .ayu .ayn{color:var(--muted);font-size:13.5px}
+
+.reveal{margin:8px 0;padding:6px 12px;border:1.5px solid var(--line2);border-radius:4px;background:transparent;color:var(--muted);cursor:pointer;font:inherit;font-size:14px}
+.reveal:hover{color:var(--ink);border-color:var(--ink)}

@@ -61,7 +61,7 @@ function renderP1(c = 1){
   const mk = (x, kind) => {
     const opts = kind === 'o' ? x.o : x.bo, a = kind === 'o' ? x.a : x.ba;
     const order = shuffle(opts.map((t, k) => k));
-    return `<div class="sub" data-kind="${kind}" data-a="${order.indexOf(a)}"><p>${kind === 'o' ? '¿Qué imprime? (en una línea, separado por espacios)' : '¿Cuál es su Big O?'}</p><div class="opts mono">${order.map((k, i) => `<button class="opt" data-k="${i}"><span class="l">${'ABCDE'[i]}</span><span>${esc(opts[k])}</span></button>`).join('')}</div>${ayudaHTML(x, kind)}<div class="why-slot"></div></div>`;
+    return `<div class="sub" data-kind="${kind}" data-a="${order.indexOf(a)}"><p>${kind === 'o' ? '¿Qué imprime? (en una línea, separado por espacios)' : '¿Cuál es su Big O?'}</p><div class="opts mono">${order.map((k, i) => `<button class="opt" data-k="${i}"><span class="l">${'ABCDE'[i]}</span><span>${esc(opts[k])}</span></button>`).join('')}</div>${ayudaHTML(x, kind)}<button type="button" class="reveal">Ver la respuesta (no suma punto)</button><div class="why-slot"></div></div>`;
   };
   v.innerHTML = `<div class="page"><p class="kicker">Práctica, ${cn} corte, nivel 1</p>${arrTitle('Nivel 1')}<p class="lead">Para cada código elige la salida y su Big O. Cada código vale dos puntos.</p>
   <div class="pbar"><span id="pscore">0 de ${total} respondidas</span><a href="${nx}">Ir al nivel 2</a></div>
@@ -71,12 +71,15 @@ function renderP1(c = 1){
     const x = items[+card.dataset.n];
     card.querySelectorAll('.sub').forEach(sub => {
       const a = +sub.dataset.a, why = sub.dataset.kind === 'o' ? x.w : x.bw;
-      sub.querySelectorAll('.opt').forEach(btn => btn.addEventListener('click', () => {
-        const good = +btn.dataset.k === a;
+      const rv = sub.querySelector('.reveal');
+      const answer = (btn, gave) => {
+        if (sub.querySelector('.opt').disabled) return;
+        const good = !gave && +btn.dataset.k === a;
         sub.querySelectorAll('.opt').forEach(b => { b.disabled = true; if (+b.dataset.k === a) b.classList.add('right'); });
-        if (!good) btn.classList.add('wrong'); else ok++;
+        rv.remove();
+        if (!good && !gave) btn.classList.add('wrong'); else if (good) ok++;
         done++;
-        sub.querySelector('.why-slot').innerHTML = `<div class="why">${good ? '<b class="ok">Correcto.</b> ' : '<b class="no">Incorrecto.</b> '}${why}</div>`;
+        sub.querySelector('.why-slot').innerHTML = `<div class="why">${gave ? '<b>Respuesta.</b> ' : good ? '<b class="ok">Correcto.</b> ' : '<b class="no">Incorrecto.</b> '}${why}</div>`;
         document.getElementById('pscore').textContent = `${ok} correctas de ${done}, faltan ${total - done}`;
         if (done === total){
           const pct = Math.round(ok / total * 100);
@@ -86,7 +89,9 @@ function renderP1(c = 1){
           document.getElementById('qretry').addEventListener('click', () => { renderP1(c); window.scrollTo(0, 0); });
           renderNav();
         }
-      }));
+      };
+      sub.querySelectorAll('.opt').forEach(btn => btn.addEventListener('click', () => answer(btn, false)));
+      rv.addEventListener('click', () => answer(null, true));
     });
   });
 }
