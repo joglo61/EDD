@@ -30,6 +30,18 @@ function ayudaHTML(x, kind){
   return `<details class="ayu"><summary>Necesito ayuda</summary><div class="ayb0"><h4>Para lo que imprime</h4>${out}${tr ? btn('tr', 'Mostrar el inicio de la prueba de escritorio') + tr + '</div>' : ''}<h4>Para el Big O</h4>${big}${loops ? btn('lp', 'Mostrar los ciclos') + loops + '</div>' : ''}</div></details>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.ayb'); if (b){ const m = b.nextElementSibling; m.hidden = false; b.remove(); } });
+
+function notasHTML(x){
+  return `<div class="notas"><label for="nt-${x.id}">Apuntes y cálculos</label><textarea id="nt-${x.id}" data-nid="${x.id}" spellcheck="false" rows="4" placeholder="Anota aquí tus valores, la tabla de la prueba de escritorio o las cuentas del Big O. Se guarda solo."></textarea></div>`;
+}
+function bindNotas(root){
+  root.querySelectorAll('textarea[data-nid]').forEach(t => {
+    t.value = store.get('edd-nota-' + t.dataset.nid, '');
+    const fit = () => { t.style.height = 'auto'; t.style.height = Math.max(96, t.scrollHeight + 4) + 'px'; };
+    t.addEventListener('input', () => { store.set('edd-nota-' + t.dataset.nid, t.value); fit(); });
+    fit();
+  });
+}
 function PRACTICA(){
   const n = (L, c) => L.filter(x => (x.corte || 1) === c).length;
   return `<p class="kicker">Práctica</p>${arrTitle('Parciales')}
@@ -65,8 +77,9 @@ function renderP1(c = 1){
   };
   v.innerHTML = `<div class="page"><p class="kicker">Práctica, ${cn} corte, nivel 1</p>${arrTitle('Nivel 1')}<p class="lead">Para cada código elige la salida y su Big O. Cada código vale dos puntos.</p>
   <div class="pbar"><span id="pscore">0 de ${total} respondidas</span><a href="${nx}">Ir al nivel 2</a></div>
-  ${items.map((x, n) => `<div class="pcard" data-n="${n}"><p class="src">Código ${n + 1} de ${items.length}</p>${codeCard(x)}${mk(x, 'o')}${mk(x, 'b')}</div>`).join('')}
+  ${items.map((x, n) => `<div class="pcard" data-n="${n}"><p class="src">Código ${n + 1} de ${items.length}</p>${codeCard(x)}${notasHTML(x)}${mk(x, 'o')}${mk(x, 'b')}</div>`).join('')}
   <div class="result" id="qres" aria-live="polite"></div></div>`;
+  bindNotas(v);
   v.querySelectorAll('.pcard').forEach(card => {
     const x = items[+card.dataset.n];
     card.querySelectorAll('.sub').forEach(sub => {
@@ -108,7 +121,7 @@ function renderP2(c = 1){
   const total = state.flat().length;
   v.innerHTML = `<div class="page"><p class="kicker">Práctica, ${cn} corte, nivel 2</p>${arrTitle('Nivel 2')}<p class="lead">Sin opciones. Escribe la salida exacta, el Big O o el arreglo del montículo y pulsa Revisar. Si te trabas, abre la solución paso a paso.</p>
   <div class="pbar"><span id="pscore">0 de ${total} respuestas correctas</span><a href="#practica">Volver a Práctica</a></div>
-  ${items.map((x, n) => `<div class="pcard" data-n="${n}"><p class="src">Ejercicio ${n + 1} de ${items.length}</p>${codeCard(x)}${ayudaHTML(x, '2')}
+  ${items.map((x, n) => `<div class="pcard" data-n="${n}"><p class="src">Ejercicio ${n + 1} de ${items.length}</p>${codeCard(x)}${notasHTML(x)}${ayudaHTML(x, '2')}
   ${x.parts.map((p, k) => `<div class="field" data-k="${k}"><label for="f${n}_${k}">${p.label}</label>${p.t === 'out' ? `<textarea id="f${n}_${k}" spellcheck="false"></textarea>` : `<input id="f${n}_${k}" autocomplete="off" spellcheck="false" placeholder="${p.t === 'bigo' ? 'ej. N log N' : 'ej. [1, 4, 2]'}">`}<p class="msg"></p></div>`).join('')}
   <div class="row"><button class="primary" data-act="check">Revisar</button><button data-act="sol">Ver solución paso a paso</button></div>
   <div class="sol"><p><b>Respuestas</b></p>${x.parts.map(p => `<p class="ans">${p.label}:\n${esc(p.show)}</p>`).join('')}<ol>${x.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol></div></div>`).join('')}</div>`;
@@ -117,6 +130,7 @@ function renderP2(c = 1){
     document.getElementById('pscore').textContent = `${ok} de ${total} respuestas correctas`;
     saveBest(sid, Math.round(ok / total * 100)); renderNav();
   };
+  bindNotas(v);
   v.querySelectorAll('.pcard').forEach(card => {
     const n = +card.dataset.n, x = items[n];
     card.querySelector('[data-act="check"]').addEventListener('click', () => {

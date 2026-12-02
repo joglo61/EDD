@@ -752,3 +752,8 @@ nav .cutsw a.on small{color:var(--paper);opacity:.75}
 
 .reveal{margin:8px 0;padding:6px 12px;border:1.5px solid var(--line2);border-radius:4px;background:transparent;color:var(--muted);cursor:pointer;font:inherit;font-size:14px}
 .reveal:hover{color:var(--ink);border-color:var(--ink)}
+
+.notas{margin:10px 0}
+.notas label{display:block;font-weight:600;font-size:14.5px;margin-bottom:4px}
+.notas textarea{width:100%;box-sizing:border-box;min-height:96px;resize:vertical;padding:10px 12px;font-family:var(--font-mono);font-size:13.5px;line-height:1.5;color:var(--ink);background:var(--sheet);border:1.5px dashed var(--line2);border-radius:6px}
+.notas textarea:focus{outline:2px solid var(--ink);border-style:solid}
