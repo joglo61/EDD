@@ -1,15 +1,26 @@
 /* ============ Navegación ============ */
+function corteOf(id){
+  const u = UNITS.find(x => x.id === id); if (u) return u.corte || 1;
+  if (['resumen', 'p1', 'p2'].includes(id)) return 1;
+  if (['resumen2', 'q1', 'q2'].includes(id)) return 2;
+  const c = CODE.P.find(x => x.id === id); if (c) return c.corte || 1;
+  return null;
+}
 function renderNav(){
   const cur = location.hash.slice(1) || 'inicio';
-  const link = (id, num, kick, label, badge) => `<a href="#${id}" class="${cur === id ? 'on' : ''}"${cur === id ? ' aria-current="page"' : ''}><span class="num">${num}</span><span class="nlbl"><span class="kick">${kick}</span><span class="ttl">${label}</span></span>${badge}</a>`;
+  const found = corteOf(cur);
+  if (found) store.set('edd-corte', found);
+  const cc = cur === 'inicio' ? null : (found || store.get('edd-corte', 1));
+  const link = (id, num, kick, label, badge) => `<a href="#${id}" class="${cur === id ? 'on' : ''}"${cur === id ? ' aria-current="page"' : ''}><span class="num">${num}</span><span class="nlbl"><span class="kick">${kick}</span><span class="ttl">${label}</span></span>${badge || ''}</a>`;
+  const sw = `<div class="cutsw" role="group" aria-label="Corte">${[1, 2].map(c => `<a href="#${cutUnits(c)[0].id}" class="${cc === c ? 'on' : ''}"${cc === c ? ' aria-current="true"' : ''}><b>${c === 1 ? 'Primer' : 'Segundo'} corte</b><small>Unidades ${CUT[c].range}</small></a>`).join('')}</div>`;
   const cutLinks = c => cutUnits(c).map(u => link(u.id, u.num, 'Unidad ' + u.num, u.short, scoreBadge(u.id))).join('') +
+    '<div class="sep"></div>' +
     link(CUT[c].hash, 'Σ', 'Simulacro', 'Resumen y simulacro', scoreBadge(CUT[c].fin)) +
     link(c === 1 ? 'p1' : 'q1', 'N1', 'Nivel 1', '¿Qué imprime? Opciones', scoreBadge(c === 1 ? 'p1' : 'q1')) +
     link(c === 1 ? 'p2' : 'q2', 'N2', 'Nivel 2', 'Respuesta abierta', scoreBadge(c === 1 ? 'p2' : 'q2'));
-  document.getElementById('nav').innerHTML = link('inicio', '~', 'Inicio', 'Cómo usar la guía', '<span></span>') +
-    '<div class="sep"></div><div class="grp">Primer corte · unidades 02 a 06</div>' + cutLinks(1) +
-    '<div class="sep"></div><div class="grp">Segundo corte · unidades 07 a 09</div>' + cutLinks(2) +
-    '<div class="sep"></div><div class="grp">Práctica de los dos cortes</div>' +
+  document.getElementById('nav').innerHTML = link('inicio', '~', 'Inicio', 'Elegir corte', '<span></span>') + sw +
+    (cc ? '<div class="grp">' + (cc === 1 ? 'Primer' : 'Segundo') + ' corte</div>' + cutLinks(cc) : '') +
+    '<div class="sep"></div><div class="grp">Práctica</div>' +
     link('practica', 'P', 'Parciales', 'Ejercicios de parciales', '<span></span>') +
     link('codigo', '{}', 'Código', 'Punto de código', '<span></span>') +
     link('parcial', 'MP', 'Examen', 'Modo parcial', '<span></span>') +
