@@ -41,7 +41,7 @@ function parcialHome(v){
 <li>Al entregar se califica igual que los retos (60 % salida correcta, 40 % eficiencia) y ves tu nota sobre 5,0.</li>
 <li>Si cierras la página, el parcial sigue corriendo y tus respuestas quedan guardadas.</li>
 </ul>
-<div class="row"><button class="primary" id="pStart1">Parcial del primer corte (02 a 06)</button><button class="primary" id="pStart2">Parcial del segundo corte (07 a 09)</button></div>
+<div class="row"><button class="primary" id="pStart1">Parcial del primer corte (02 a 06)</button><button class="primary" id="pStart2">Parcial del segundo corte (07 a 10)</button></div>
 </div>
 ${H.length ? `<h2>Tus intentos</h2><table class="phist"><thead><tr><th>Fecha</th><th>Corte</th><th>Nota</th><th>Teoría</th><th>Código</th><th>Tiempo</th></tr></thead><tbody>${H.slice().reverse().map(h => `<tr><td>${new Date(h.at).toLocaleString('es-CO', {dateStyle: 'medium', timeStyle: 'short'})}</td><td>${h.corte || 1}</td><td class="${h.pct >= 60 ? 'ok' : 'no'}"><b>${nota5(h.pct)}</b></td><td>${h.q}/${PCFG.nQ}</td><td>${h.codes.join(' · ')}</td><td>${h.mins} min</td></tr>`).join('')}</tbody></table>` : ''}
 </div>`;

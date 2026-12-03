@@ -1,4 +1,4 @@
-/* ============ Segundo corte: unidades 07 a 09 ============ */
+/* ============ Segundo corte: unidades 07 a 10 ============ */
 UNITS.forEach(u => { u.corte = 1; });
 UNITS.push(
 {
@@ -443,7 +443,7 @@ const QHINTS2 = {
 /* ============ Resumen del segundo corte ============ */
 const SUMMARY2 = () => `
 ${arrTitle('Resumen del segundo corte')}
-<p class="lead">La tabla que hay que saber de memoria, las trampas más comunes y un simulacro con preguntas de las unidades 07 a 09.</p>
+<p class="lead">La tabla que hay que saber de memoria, las trampas más comunes y un simulacro con preguntas de las unidades 07 a 10.</p>
 <div class="exam-intro"><a class="btn primary" href="#quiz">Ir al simulacro del segundo corte</a><span class="lab-sub" style="margin:0">${EXAM_SIZE} preguntas al azar entre ${cutUnits(2).reduce((n,u)=>n+u.quiz.length,0)}</span></div>
 ${KEY}
 <h2>Estructuras</h2>
@@ -452,6 +452,7 @@ ${tbl(['Estructura','Indexación','Inserción','Modificación','Borrado','Búsqu
 ['AVL','[[O(log₂N)]] menor y mayor','[[O(log₂N)]]','[[O(log₂N)]]','[[O(log₂N)]]','[[O(log₂N)]]'],
 ['Tabla hash (encadenamiento)','No aplica','[[O(1)]] esperado; peor caso [[O(N)]]','Borrar + insertar','[[O(1)]] esperado','[[O(1)]] esperado'],
 ['Conjunto (set)','No aplica','[[O(1)]] amortizado','Borrado + inserción','[[O(1)]] amortizado','[[O(1)]] amortizado'],
+['Diccionario (dict)','No aplica','[[O(1)]] amortizado','[[O(1)]] (cambiar el valor de una clave)','[[O(1)]] amortizado','[[O(1)]] amortizado'],
 ['Montículo (primer corte)','Cima [[O(1)]]','[[O(log₂N)]]','[[O(N)]]','[[O(log₂N)]] cima; [[O(N)]] otro','[[O(N)]]']])}
 <h2>Algoritmos y operaciones</h2>
 ${tbl(['Operación','Costo','Idea'],[
@@ -460,8 +461,12 @@ ${tbl(['Operación','Costo','Idea'],[
 ['Rotación simple o doble','[[O(1)]]','Solo cambian referencias'],
 ['Actualizar alturas en el AVL','[[O(log₂N)]]','Solo el camino hasta la raíz'],
 ['Operaciones entre conjuntos (| &amp; - ^ == &lt;=)','[[O(M + N)]]','Recorrer uno y consultar el otro en [[O(1)]]'],
-['Contar elementos distintos con set','[[O(N)]]','N inserciones de [[O(1)]]']])}
-<h2>14 trampas de parcial</h2>
+['Contar elementos distintos con set','[[O(N)]]','N inserciones de [[O(1)]]'],
+['Intersección de A (M) y B (N) con set','[[O(M + N)]]','A a set; cada elemento de B se consulta en [[O(1)]]'],
+['Suma S: contar parejas','[[O(N)]] con set; [[O(N log₂N)]] ordenando; [[O(N²)]] con dos ciclos','Para cada x, ¿está S − x? Se descarta 2·x = S y se divide entre 2'],
+['Conteo de ocurrencias con dict','[[O(N)]]','<code>d[x] = d.get(x, 0) + 1</code>'],
+['Rango con suma S','[[O(N)]] con acumulados y dict; [[O(N²)]] con dos ciclos','Si suma − S ya es clave, el rango empieza después de ella']])}
+<h2>18 trampas de parcial</h2>
 <ol>
 <li>En un ABB la regla de orden vale para <b>toda la descendencia</b>, no solo para el hijo directo.</li>
 <li>Un ABB <b>no tiene repetidos</b>: una inserción repetida no cambia nada.</li>
@@ -477,6 +482,10 @@ ${tbl(['Operación','Costo','Idea'],[
 <li>Una buena función hash es determinística; <code>x % M</code> funciona mejor con M primo.</li>
 <li>Con encadenamiento, el peor caso de buscar es [[O(N)]] (todos en una lista); el caso esperado es [[O(1)]].</li>
 <li>Un <code>set</code> solo guarda elementos hasheables: <code>tuple</code> sí, <code>list</code> no. Su orden al imprimir no está garantizado.</li>
+<li>El [[O(1)]] del hashing es <b>esperado y amortizado</b>. E[largo de la lista] = |S| / M = α. Si α pasa el máximo, se agranda el arreglo y se re-hashea ([[O(N)]] ocasional).</li>
+<li>Suma S con set: descarta <code>2·x = S</code> (no se empareja consigo mismo) y devuelve <code>c // 2</code> (cada pareja se cuenta dos veces).</li>
+<li><code>{}</code> es un diccionario vacío; el conjunto vacío es <code>set()</code>. <code>d[k]</code> con clave inexistente da <b>KeyError</b>; <code>d.get(k, 0)</code> no.</li>
+<li>Rango suma S: se guarda el acumulado <b>después</b> de preguntar por <code>suma − S</code>, y el diccionario empieza con <code>{0: -1}</code> para los rangos que arrancan en el índice 0.</li>
 </ol>
 <h2>Notas de revisión del material</h2>
 <p>Al comparar las diapositivas con el código aparecen estos detalles. En el parcial usa la versión que dé el profesor.</p>
@@ -486,5 +495,7 @@ ${tbl(['Tema','En el material','Correcto o a tener en cuenta'],[
 ['Búsqueda en el ABB','La tabla resumen anota [[O(N)]]','Es [[O(h)]]: [[O(N)]] solo en el peor caso (árbol en fila)'],
 ['Paradoja del cumpleaños','La cuenta de la clase da N &gt; 19,61 (≈ 20)','La fórmula exacta da 23 personas'],
 ['Matrices diferentes, solución 1','La clase cuenta el <code>not in</code> como M','Cada comparación de matrices puede costar hasta N²; a rigor el peor caso es [[O(M²·N²)]]'],
-['Borrado con dos hijos','Se usa el sucesor','También vale el predecesor; confirma cuál usa tu profesor']])}
+['Borrado con dos hijos','Se usa el sucesor','También vale el predecesor; confirma cuál usa tu profesor'],
+['Rango suma S, solución 2','Guarda <code>acumulado[suma] = k</code> antes de preguntar y no inicia con el 0','Falla con un rango que empieza en el índice 0 (A = [5], S = 5) y con S = 0. Inicia con <code>{0: -1}</code> y pregunta antes de guardar'],
+['Suma S con set','La diapositiva compara <code>Ai ≠ S/2</code>','Con enteros, <code>2*x != S</code> evita los decimales; la idea es la misma']])}
 `;

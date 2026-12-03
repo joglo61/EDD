@@ -54,7 +54,7 @@ function renderQuiz(cfg, mix){
 function unitQuiz(u){
   return {id: u.id, title: `Quiz de la unidad ${u.num}`, sub: 'Rellena una burbuja. Verás de inmediato si acertaste y por qué. Apruebas con 80 % o más.', questions: u.quiz, retry: 'Repetir en otro orden', next: nextLink(u)};
 }
-const CUT = {1: {range: '02 a 06', name: 'primer corte', units: 'unidades 02 a 06', fin: 'final', hash: 'resumen'}, 2: {range: '07 a 09', name: 'segundo corte', units: 'unidades 07 a 09', fin: 'final2', hash: 'resumen2'}};
+const CUT = {1: {range: '02 a 06', name: 'primer corte', units: 'unidades 02 a 06', fin: 'final', hash: 'resumen'}, 2: {range: '07 a 10', name: 'segundo corte', units: 'unidades 07 a 10', fin: 'final2', hash: 'resumen2'}};
 const cutUnits = c => UNITS.filter(u => u.corte === c);
 function examQuiz(c = 1){
   const pool = cutUnits(c).flatMap(u => u.quiz.map(q => ({...q, u})));

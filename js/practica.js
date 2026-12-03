@@ -51,7 +51,7 @@ function PRACTICA(){
 <a class="unit-row" href="#p1"><span class="idx">N1</span><span><b>Nivel 1: ¿qué imprime y cuál es su Big O?</b><small>${n(PRAC.L1, 1)} códigos, selección múltiple</small></span>${scoreBadge('p1')}</a>
 <a class="unit-row" href="#p2"><span class="idx">N2</span><span><b>Nivel 2: respuesta abierta</b><small>${n(PRAC.L2, 1)} ejercicios sin opciones, más difíciles</small></span>${scoreBadge('p2')}</a>
 </div>
-<h2>Segundo corte · unidades 07 a 09</h2>
+<h2>Segundo corte · unidades 07 a 10</h2>
 <div class="units">
 <a class="unit-row" href="#q1"><span class="idx">N1</span><span><b>Nivel 1: ¿qué imprime y cuál es su Big O?</b><small>${n(PRAC.L1, 2)} códigos de árboles, hashing y conjuntos, selección múltiple</small></span>${scoreBadge('q1')}</a>
 <a class="unit-row" href="#q2"><span class="idx">N2</span><span><b>Nivel 2: respuesta abierta</b><small>${n(PRAC.L2, 2)} ejercicios sin opciones: ABB, AVL, hashing y conjuntos</small></span>${scoreBadge('q2')}</a>

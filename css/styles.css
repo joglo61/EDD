@@ -771,3 +771,6 @@ nav .cutsw a.on small{color:var(--paper);opacity:.75}
 .tsvg.libre .et{font-size:11px;fill:var(--muted);text-anchor:middle}
 .tsvg.libre line{stroke:var(--ink);stroke-width:1.6}
 #freeBox button:disabled{opacity:.4;cursor:not-allowed}
+
+/* Unidad 10: fila resaltada en los simuladores de tabla */
+.lab tr.ok td{background:var(--good-soft)}
