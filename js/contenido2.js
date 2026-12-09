@@ -443,7 +443,7 @@ const QHINTS2 = {
 /* ============ Resumen del segundo corte ============ */
 const SUMMARY2 = () => `
 ${arrTitle('Resumen del segundo corte')}
-<p class="lead">La tabla que hay que saber de memoria, las trampas más comunes y un simulacro con preguntas de las unidades 07 a 10.</p>
+<p class="lead">La tabla que hay que saber de memoria, las trampas más comunes y un simulacro con preguntas de las unidades 07 a 11.</p>
 <div class="exam-intro"><a class="btn primary" href="#quiz">Ir al simulacro del segundo corte</a><span class="lab-sub" style="margin:0">${EXAM_SIZE} preguntas al azar entre ${cutUnits(2).reduce((n,u)=>n+u.quiz.length,0)}</span></div>
 ${KEY}
 <h2>Estructuras</h2>
@@ -465,8 +465,12 @@ ${tbl(['Operación','Costo','Idea'],[
 ['Intersección de A (M) y B (N) con set','[[O(M + N)]]','A a set; cada elemento de B se consulta en [[O(1)]]'],
 ['Suma S: contar parejas','[[O(N)]] con set; [[O(N log₂N)]] ordenando; [[O(N²)]] con dos ciclos','Para cada x, ¿está S − x? Se descarta 2·x = S y se divide entre 2'],
 ['Conteo de ocurrencias con dict','[[O(N)]]','<code>d[x] = d.get(x, 0) + 1</code>'],
-['Rango con suma S','[[O(N)]] con acumulados y dict; [[O(N²)]] con dos ciclos','Si suma − S ya es clave, el rango empieza después de ella']])}
-<h2>18 trampas de parcial</h2>
+['Rango con suma S','[[O(N)]] con acumulados y dict; [[O(N²)]] con dos ciclos','Si suma − S ya es clave, el rango empieza después de ella'],
+['BFS o DFS en un grafo (N nodos, M aristas)','[[O(N + M)]]','Cola (BFS) o pila (DFS); cada nodo una vez y cada arista dos'],
+['Saltos mínimos desde un nodo','[[O(N + M)]]','BFS con <code>hops[v] = hops[u] + 1</code>'],
+['Componentes conectados','[[O(N + M)]]','Un recorrido por cada nodo sin visitar; no es O(N·(N + M))'],
+['Grafo: matriz de adyacencia / dict de conjuntos','[[O(N²)]] / [[O(N + M)]] de memoria','Consultar una arista cuesta [[O(1)]] en ambos']])}
+<h2>22 trampas de parcial</h2>
 <ol>
 <li>En un ABB la regla de orden vale para <b>toda la descendencia</b>, no solo para el hijo directo.</li>
 <li>Un ABB <b>no tiene repetidos</b>: una inserción repetida no cambia nada.</li>
@@ -486,6 +490,10 @@ ${tbl(['Operación','Costo','Idea'],[
 <li>Suma S con set: descarta <code>2·x = S</code> (no se empareja consigo mismo) y devuelve <code>c // 2</code> (cada pareja se cuenta dos veces).</li>
 <li><code>{}</code> es un diccionario vacío; el conjunto vacío es <code>set()</code>. <code>d[k]</code> con clave inexistente da <b>KeyError</b>; <code>d.get(k, 0)</code> no.</li>
 <li>Rango suma S: se guarda el acumulado <b>después</b> de preguntar por <code>suma − S</code>, y el diccionario empieza con <code>{0: -1}</code> para los rangos que arrancan en el índice 0.</li>
+<li>BFS marca el nodo <b>al encolarlo</b> y DFS lo marca <b>al desapilarlo</b>. Ambos cuestan [[O(N + M)]], no [[O(N · M)]].</li>
+<li>Saltos mínimos: un nodo que el BFS nunca alcanzó no tiene 0 saltos. Usa −1 o infinito, o pregunta <code>b in hops</code>.</li>
+<li>Componentes conectados: se recorre desde cada nodo <b>sin visitar</b> y se cuenta uno por cada recorrido. El costo total sigue siendo [[O(N + M)]].</li>
+<li>Una matriz de adyacencia gasta [[O(N²)]] de memoria aunque haya pocas aristas; el diccionario de conjuntos gasta [[O(N + M)]].</li>
 </ol>
 <h2>Notas de revisión del material</h2>
 <p>Al comparar las diapositivas con el código aparecen estos detalles. En el parcial usa la versión que dé el profesor.</p>
@@ -497,5 +505,6 @@ ${tbl(['Tema','En el material','Correcto o a tener en cuenta'],[
 ['Matrices diferentes, solución 1','La clase cuenta el <code>not in</code> como M','Cada comparación de matrices puede costar hasta N²; a rigor el peor caso es [[O(M²·N²)]]'],
 ['Borrado con dos hijos','Se usa el sucesor','También vale el predecesor; confirma cuál usa tu profesor'],
 ['Rango suma S, solución 2','Guarda <code>acumulado[suma] = k</code> antes de preguntar y no inicia con el 0','Falla con un rango que empieza en el índice 0 (A = [5], S = 5) y con S = 0. Inicia con <code>{0: -1}</code> y pregunta antes de guardar'],
-['Suma S con set','La diapositiva compara <code>Ai ≠ S/2</code>','Con enteros, <code>2*x != S</code> evita los decimales; la idea es la misma']])}
+['Suma S con set','La diapositiva compara <code>Ai ≠ S/2</code>','Con enteros, <code>2*x != S</code> evita los decimales; la idea es la misma'],
+['Seis grados de separación','Inicia <code>hops = 0</code> en todos los nodos y pregunta <code>hops[B] &lt;= 6</code>','Un nodo inalcanzable queda con 0 y responde «si» (la consulta 0 3 del ejemplo debería dar «no»). Además, un usuario sin relaciones no está en el diccionario (KeyError). Usa <code>b in hops</code> o infinito']])}
 `;

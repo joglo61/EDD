@@ -35,3 +35,54 @@ for x in A:
         c += 1
 print(c // 2)                        # cada pareja se contó dos veces`}
 });
+
+/* Unidad 11 */
+Object.assign(NEEDS, {
+  r11: {tgt: [1, 0], con: ['grafo_dict', 'bfs_hops', 'lectura'],
+    in: 'N y M, luego M líneas con dos sucursales a b (rutas en los dos sentidos). N y M hasta 2·10⁵.',
+    out: 'Una línea con N enteros: mínimos traslados desde la sucursal 0 hasta cada una, o -1 si no se alcanza.',
+    meta: 'O(N + M): un BFS desde la sucursal 0.',
+    edge: 'N = 1 (solo la sucursal 0). M = 0. Sucursales en otro componente (-1). Rutas repetidas o de una sucursal a sí misma.',
+    plan: '1. Leer N y M. 2. Lista de vecinos por sucursal; cada ruta va en los dos sentidos. 3. hops = [-1] * N y hops[0] = 0. 4. Cola con el 0; por cada u que sale, los vecinos con hops -1 reciben hops[u] + 1 y entran a la cola. 5. Imprimir hops.'},
+  d16: {tgt: [1, 0], con: ['grafo_dict', 'bfs_hops', 'lectura'],
+    in: 'N, M y Q; M líneas con una relación y Q líneas con una consulta A B.',
+    out: 'Q líneas: si o no.',
+    meta: 'O(Q · (N + M)): un BFS por consulta.',
+    edge: 'A = B (siempre si). Usuario sin relaciones. Dos usuarios en componentes distintos. Camino de exactamente 6 relaciones y de 7.',
+    plan: '1. Leer el grafo (lista de vecinos por usuario, de 0 a N-1). 2. Por cada consulta: hops = {A: 0} y BFS desde A. 3. Imprimir si cuando B esté en hops y hops[B] <= 6; si no, no.'},
+  d17: {tgt: [1, 0], con: ['grafo_dict', 'componentes', 'lectura'],
+    in: 'N y M, luego M líneas con dos nodos a b.',
+    out: 'Un entero: la cantidad de componentes conectados.',
+    meta: 'O(N + M): cada nodo y cada arista se procesan una vez en total.',
+    edge: 'M = 0 (cada nodo es un componente). Un solo nodo. Un grafo conectado (1). Aristas repetidas.',
+    plan: '1. Leer el grafo. 2. visto = [False] * N y c = 0. 3. Por cada nodo sin visitar: c += 1 y recorrerlo completo con una pila marcando visto. 4. Imprimir c.'}
+});
+Object.assign(CONCEPTS, {
+  grafo_dict: {t: 'Guardar un grafo no dirigido', c: `e = [[] for _ in range(N)]     # lista de vecinos; con nombres: e = {}
+for _ in range(M):
+    a, b = map(int, input().split())
+    e[a].append(b)               # la arista va en los dos sentidos
+    e[b].append(a)
+# con nombres: e.setdefault(a, set()).add(b)`},
+  bfs_hops: {t: 'BFS con saltos mínimos', c: `from collections import deque
+hops = [-1] * N            # -1 = no alcanzado (no uses 0 por defecto)
+hops[a] = 0
+q = deque([a])
+while q:
+    u = q.popleft()
+    for v in e[u]:
+        if hops[v] == -1:              # hops hace de visitado
+            hops[v] = hops[u] + 1      # un salto más que quien lo descubre
+            q.append(v)`},
+  componentes: {t: 'Contar componentes conectados', c: `visto = [False] * N
+c = 0
+for a in range(N):
+    if not visto[a]:
+        c += 1                    # nodo nuevo: componente nuevo
+        pila = [a]
+        while pila:
+            u = pila.pop()
+            if not visto[u]:
+                visto[u] = True   # se marca al sacar de la pila
+                pila.extend(e[u])`}
+});

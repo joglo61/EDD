@@ -1,6 +1,6 @@
 # EDD
 
-Estructuras de Datos interactivo, dos cortes: primero (unidades 02 a 06) y segundo (unidades 07 a 10).
+Estructuras de Datos interactivo, dos cortes: primero (unidades 02 a 06) y segundo (unidades 07 a 11).
 
 Página en vivo: https://edd-unal.vercel.app
 
@@ -16,7 +16,7 @@ js/simuladores.js   simuladores de la teoría
 js/ejemplos.js       ejemplos interactivos por tema
 js/ejemplos2.js      simuladores del segundo corte: ABB, AVL, hashing, cumpleaños y conjuntos
 js/contenido2.js     unidades 07 a 09, quiz, pistas y resumen del segundo corte
-js/contenido3.js     unidad 10 (hashing, suma S, diccionarios) con su quiz y pistas
+js/contenido3.js     unidades 10 (hashing, suma S, diccionarios) y 11 (grafos) con su quiz y pistas
 js/lineas2.js        código explicado línea a línea del segundo corte
 js/practica2.js      Nivel 1 y Nivel 2 del segundo corte (rutas #q1 y #q2)
 js/codigo2.js        retos de código del segundo corte

@@ -193,3 +193,178 @@ Object.assign(QHINTS2, {
 'u10-18': "A = [1, 2, 3, 5, 8, 13]\nS = 16\nsuma = 0\nfor k, a in enumerate(A):\n    suma += a\n    print(k, suma, suma - S)",
 'u10-19': "A = [1, 2, 3, 5, 8, 13]\nS = 16\nsuma = 0\nacumulado = {0: -1}\nfor k in range(len(A)):\n    suma += A[k]\n    if suma - S in acumulado:\n        print(acumulado[suma - S] + 1, k)\n        break\n    acumulado[suma] = k"
 });
+
+/* ============ Unidad 11 (segundo corte): grafos ============ */
+UNITS.push(
+{
+id:'u11', num:'11', corte:2, title:'Grafos: recorridos, saltos y componentes', short:'Grafos',
+lead:'Un grafo son nodos y aristas. Con una cola (BFS) o una pila (DFS) se recorre en [[O(N + M)]], se miden saltos mínimos y se cuentan componentes conectados.',
+body: () => `
+<h2>1. Qué es un grafo</h2>
+<p>Un grafo tiene dos componentes:</p>
+<ul><li>Un conjunto de <b>nodos</b> (o vértices), V.</li>
+<li>Un conjunto de <b>aristas</b> (o arcos), E. Cada arista conecta únicamente <b>dos</b> vértices.</li></ul>
+<p>Formalmente, G = (V, E), con <b>N = |V|</b> y <b>M = |E|</b>. Si se considera la dirección de las aristas, el grafo es <b>dirigido</b>; si no, es <b>no dirigido</b>. Ejemplos: un mapa de ciudades con distancias, una red social (800 usuarios y 4000 amistades: N = 800, M = 4000).</p>
+
+<h2>2. Recorridos: BFS y DFS</h2>
+<p>Dado un nodo de partida y respetando las aristas, el objetivo es explorar tantos nodos como sea posible.</p>
+${tbl(['','BFS (búsqueda en amplitud)','DFS (búsqueda en profundidad)'],[
+['Explora por','Capas (primero los vecinos, luego los vecinos de los vecinos)','Trayectos (se mete hasta el fondo antes de volver)'],
+['Estructura','Cola (<code>deque</code>)','Pila (una lista)'],
+['Marca visitado','Al <b>encolar</b>','Al <b>desapilar</b>'],
+['Costo','[[O(N + M)]]','[[O(N + M)]]']])}
+${code(`from collections import deque
+
+def bfs(e, a):                  # e: dict nodo -> set de vecinos
+    visitado = {a}
+    q = deque([a])
+    orden = []
+    while q:
+        u = q.popleft()
+        orden.append(u)
+        for v in sorted(e[u]):
+            if v not in visitado:
+                visitado.add(v)   # se marca al encolar
+                q.append(v)
+    return orden
+
+def dfs(e, a):
+    visitado = set()
+    s = [a]
+    orden = []
+    while s:
+        u = s.pop()
+        if u not in visitado:     # se marca al desapilar
+            visitado.add(u)
+            orden.append(u)
+            for v in sorted(e[u]):
+                if v not in visitado:
+                    s.append(v)
+    return orden`)}
+<p>¿Por qué [[O(N + M)]]? Cada nodo entra una vez a la cola (o se procesa una vez en la pila): N. Cada arista se mira una vez desde cada extremo: 2M. (En el DFS un nodo puede apilarse varias veces, pero se procesa solo la primera vez.)</p>
+<p class="note">Con <code>sorted(e[u])</code> el orden de salida es siempre el mismo. Sin <code>sorted</code>, el orden de un conjunto no está garantizado.</p>
+
+<h2>3. Cantidad mínima de saltos</h2>
+<p>Dado un nodo de partida, ¿cuántas aristas hay que cruzar, como mínimo, para llegar a cada nodo? Es un BFS que guarda <code>hops</code>: el que descubre a v lo hace desde u, así que <code>hops[v] = hops[u] + 1</code>. Como el BFS avanza por capas, la primera vez que se llega a un nodo es por el camino más corto. Costo: [[O(N + M)]].</p>
+${code(`def saltos(e, a):
+    hops = {a: 0}
+    q = deque([a])
+    while q:
+        u = q.popleft()
+        for v in e[u]:
+            if v not in hops:        # 'hops' hace de visitado
+                hops[v] = hops[u] + 1
+                q.append(v)
+    return hops`)}
+<p>Los nodos que no aparecen en <code>hops</code> son inalcanzables desde a.</p>
+
+${LAB_GRAFO()}
+
+<h2>4. Componentes conectados</h2>
+<p>Un <b>componente conectado</b> es un subgrafo donde se puede ir de cualquier nodo a cualquier otro. ¿Cuántos hay? Se recorren todos los nodos; cada vez que se encuentra uno sin visitar, es un componente nuevo: se cuenta y se recorre completo con DFS (o BFS), marcando todo lo que alcance.</p>
+${code(`def componentes(e):
+    visitado = set()
+    c = 0
+    for a in e:                     # N nodos
+        if a not in visitado:
+            c += 1                  # nodo nuevo: otro componente
+            s = [a]
+            while s:
+                u = s.pop()
+                if u not in visitado:
+                    visitado.add(u)
+                    for v in e[u]:
+                        if v not in visitado:
+                            s.append(v)
+    return c`)}
+<p>Cada nodo y cada arista se procesan una vez en total: [[O(N + M)]], no [[O(N · (N + M))]].</p>
+
+<h2>5. Cómo guardar un grafo</h2>
+${tbl(['Implementación','Memoria','¿Hay arista (a, b)?','Cuándo'],[
+['Matriz de adyacencia (N × N de 0 y 1)','[[O(N²)]]','[[O(1)]]','Grafo denso y N pequeño. Hay que guardar aparte qué nodo es cada índice'],
+['Diccionario de conjuntos (nodo → set de vecinos)','[[O(N + M)]]','[[O(1)]] amortizado','Grafo poco denso. Los nodos pueden llamarse como sea (letras, nombres)']])}
+${code(`e = dict()
+e['A'] = set(['C', 'H'])
+e['C'] = set(['A', 'F', 'H', 'S'])
+e['F'] = set(['C', 'S'])
+e['H'] = set(['A', 'C', 'S'])
+e['S'] = set(['H', 'C', 'F'])
+# no dirigido: si 'A' tiene a 'C', 'C' tiene a 'A'
+
+# construir leyendo aristas
+e = {}
+for _ in range(M):
+    a, b = input().split()
+    e.setdefault(a, set()).add(b)
+    e.setdefault(b, set()).add(a)`)}
+<p>Los atributos de cada nodo que pide un algoritmo (<code>visited</code>, <code>hops</code>, ...) van en otro diccionario: nodo → objeto. Es la versión de la clase con <code>class Node</code>. Para ejercicios cortos basta con un diccionario <code>hops</code> o un conjunto <code>visitado</code>.</p>
+${code(`class Node():
+    def __init__(self):
+        self.visited = False
+        self.hops = 0
+
+v = dict()
+for k in e.keys():
+    v[k] = Node()       # un objeto por nodo`)}
+
+<h2>6. Ejercicio: seis grados de separación</h2>
+<p>Una red social con N usuarios (0 a N−1) y M relaciones no dirigidas. Para cada una de Q consultas (A, B), decir <code>si</code> si existe una cadena de <b>no más de seis</b> relaciones que los conecte, o <code>no</code> si no.</p>
+<p><b>Ejemplo:</b> entrada <code>6 4 4</code>, aristas 0-1, 1-2, 3-4, 4-5, consultas 0 2, 0 3, 3 5, 4 4. Salida: <code>si</code>, <code>no</code>, <code>si</code>, <code>si</code>.</p>
+<p>Solución: grafo con diccionario de conjuntos y, por consulta, un BFS desde A. Si B está a 6 saltos o menos, <code>si</code>. Costo: [[O(Q · (M + N))]].</p>
+${code(`from collections import deque
+
+N, M, Q = map(int, input().split())
+e = {i: set() for i in range(N)}
+for _ in range(M):
+    a, b = map(int, input().split())
+    e[a].add(b)
+    e[b].add(a)
+
+for _ in range(Q):
+    a, b = map(int, input().split())
+    hops = {a: 0}
+    q = deque([a])
+    while q:
+        u = q.popleft()
+        for v in e[u]:
+            if v not in hops:
+                hops[v] = hops[u] + 1
+                q.append(v)
+    print('si' if b in hops and hops[b] <= 6 else 'no')`)}
+<p class="note"><b>Ojo con la solución de las diapositivas.</b> Crea un objeto Node con <code>hops = 0</code> para todos y pregunta <code>v[B].hops &lt;= 6</code>. Un nodo al que el BFS nunca llegó conserva ese 0, así que responde <code>si</code> aunque no haya camino. Con el ejemplo de la propia diapositiva (consulta 0 3) imprime <code>si</code> y la salida esperada es <code>no</code>. Además, <code>e</code> solo tiene los nodos con alguna arista: consultar un usuario sin relaciones da KeyError. La versión de arriba crea todos los nodos y usa <code>b in hops</code>. Otra salida es iniciar <code>hops</code> en infinito (<code>math.inf</code>), que las diapositivas importan pero no usan.</p>
+`,
+quiz:[
+{q:'Formalmente, un grafo G es:', o:['Una lista de nodos','Una tupla (V, E): vértices y aristas','Un árbol con ciclos','Una matriz de enteros'], a:1, w:'G = (V, E), con N = |V| y M = |E|.'},
+{q:'Una red social tiene 800 usuarios y 4000 amistades. ¿Cuánto valen N y M?', o:['N = 4000, M = 800','N = 800, M = 4000','N = 800, M = 800','N = 4000, M = 4000'], a:1, w:'N cuenta los nodos (usuarios) y M las aristas (amistades).'},
+{q:'¿Qué diferencia a un grafo dirigido de uno no dirigido?', o:['El número de nodos','Si las aristas tienen dirección','Si tiene ciclos','Si es conexo'], a:1, w:'En el dirigido, la arista (a, b) no implica la arista (b, a).'},
+{q:'¿Qué estructura usa el BFS?', o:['Una pila','Una cola','Un heap','Un árbol AVL'], a:1, w:'La cola respeta el orden de descubrimiento y por eso explora por capas.'},
+{q:'¿Qué estructura usa el DFS iterativo?', o:['Una cola','Una pila','Un conjunto ordenado','Una matriz'], a:1, w:'La pila sigue un trayecto hasta el fondo antes de volver.'},
+{q:'La complejidad de BFS y de DFS sobre un grafo de N nodos y M aristas es:', o:['O(N)','O(M · N)','O(N + M)','O(N²)'], a:2, w:'Cada nodo se procesa una vez y cada arista se mira una vez desde cada extremo.'},
+{q:'En el BFS, ¿cuándo se marca un nodo como visitado?', o:['Al sacarlo de la cola','Al meterlo en la cola','Al terminar todo el recorrido','Nunca'], a:1, w:'Se marca al encolar, para no meter el mismo nodo dos veces. En el DFS se marca al desapilar.'},
+{q:'Grafo no dirigido con aristas A-C, A-H, C-F, C-H, C-S, F-S, H-S. BFS desde A visitando vecinos en orden alfabético. ¿Orden de visita?', o:['A C H F S','A H S F C','A C F H S','A C H S F'], a:0, w:'Sale A y entran C, H. Sale C y entran F, S (H ya estaba). Sale H, sale F, sale S.'},
+{q:'Mismo grafo. DFS con pila desde A, apilando los vecinos en orden alfabético. ¿Orden de visita?', o:['A C F H S','A H S F C','A C H F S','A S H C F'], a:1, w:'Se apila C y H; sale H primero. Luego S, luego F y al final C.'},
+{q:'Mismo grafo. BFS con saltos desde A. ¿Cuántos saltos hay hasta F?', o:['1','2','3','4'], a:1, w:'A → C → F (o A → H → S → F son 3, pero el mínimo es 2).'},
+{q:'En el algoritmo de saltos mínimos, cuando u descubre a v se asigna:', o:['v.hops = 0','v.hops = u.hops','v.hops = u.hops + 1','v.hops = N'], a:2, w:'v queda una arista más lejos que u.'},
+{q:'¿Por qué el BFS encuentra el camino con menos saltos?', o:['Porque ordena los nodos','Porque avanza por capas: la primera vez que llega a un nodo es por el camino más corto','Porque usa una pila','Porque revisa todos los caminos'], a:1, w:'Primero agota los nodos a 1 salto, luego a 2, etc.'},
+{q:'Componentes conectados: ¿qué se hace cada vez que se encuentra un nodo sin visitar en el ciclo principal?', o:['Se borra','Se cuenta un componente nuevo y se recorre completo desde ese nodo','Se termina el algoritmo','Se pone su hops en 0 y se sigue'], a:1, w:'Ese nodo pertenece a un componente que aún no se contó.'},
+{q:'Grafo con nodos 0 a 8 y aristas 0-1, 1-2, 0-2, 3-4, 5-6, 6-7. ¿Cuántos componentes conectados tiene?', o:['3','4','5','6'], a:1, w:'{0,1,2}, {3,4}, {5,6,7} y el nodo 8 solo.'},
+{q:'La complejidad de contar componentes conectados con DFS sobre todo el grafo es:', o:['O(N + M)','O(N · (N + M))','O(N²)','O(M²)'], a:0, w:'Cada nodo y cada arista se procesan una sola vez en total, aunque haya varios recorridos.'},
+{q:'¿Cuánta memoria usa una matriz de adyacencia de N nodos?', o:['O(N)','O(N + M)','O(N²)','O(M)'], a:2, w:'Una celda por cada pareja de nodos, haya arista o no.'},
+{q:'¿Qué ventaja tiene guardar el grafo como diccionario de conjuntos?', o:['Memoria O(N + M) y nodos con cualquier nombre','Siempre es más rápido que la matriz','Ordena los vecinos solo','No necesita claves'], a:0, w:'Solo guarda las aristas que existen; consultar si hay una arista cuesta O(1) amortizado.'},
+{q:'En un grafo no dirigido guardado como diccionario de conjuntos, al leer la arista (a, b) hay que:', o:['Agregar b a e[a] únicamente','Agregar b a e[a] y a a e[b]','Agregar a y b a e[0]','Crear una matriz nueva'], a:1, w:'La arista va en los dos sentidos.'},
+{q:'Seis grados de separación: Q consultas, cada una con un BFS sobre N nodos y M aristas. ¿Complejidad?', o:['O(N + M)','O(Q · (M + N))','O(Q · N²)','O(Q + M + N)'], a:1, w:'Un BFS de O(N + M) por consulta.'},
+{q:'En seis grados, si guardas hops = 0 para todos los nodos y preguntas hops[B] <= 6, ¿qué falla?', o:['Nada, funciona','Un nodo inalcanzable queda con 0 y responde si','Se desborda la cola','Los nodos repetidos'], a:1, w:'Hay que distinguir «no llegué» de «llegué a 0 saltos»: usa infinito, o pregunta b in hops.'},
+{q:'¿Se pueden contar componentes conectados con BFS en vez de DFS?', o:['No, solo con DFS','Sí, cuesta lo mismo: O(N + M)','Sí, pero cuesta O(N²)','Solo en grafos dirigidos'], a:1, w:'Lo importante es marcar todo lo que alcance cada recorrido; la estructura da igual.'}
+]
+}
+);
+
+Object.assign(QHINTS2, {
+'u11-3': "from collections import deque\nq = deque()\nq.append('A'); q.append('B')\nprint(q.popleft())   # sale primero el que entró primero",
+'u11-4': "s = []\ns.append('A'); s.append('B')\nprint(s.pop())       # sale primero el último que entró",
+'u11-7': "from collections import deque\ne = {'A': {'C', 'H'}, 'C': {'A', 'F', 'H', 'S'}, 'F': {'C', 'S'}, 'H': {'A', 'C', 'S'}, 'S': {'H', 'C', 'F'}}\nvis = {'A'}\nq = deque(['A'])\norden = []\nwhile q:\n    u = q.popleft()\n    orden.append(u)\n    for v in sorted(e[u]):\n        if v not in vis:\n            vis.add(v)\n            q.append(v)\nprint(orden)",
+'u11-8': "e = {'A': {'C', 'H'}, 'C': {'A', 'F', 'H', 'S'}, 'F': {'C', 'S'}, 'H': {'A', 'C', 'S'}, 'S': {'H', 'C', 'F'}}\nvis = set()\ns = ['A']\norden = []\nwhile s:\n    u = s.pop()\n    if u not in vis:\n        vis.add(u)\n        orden.append(u)\n        for v in sorted(e[u]):\n            if v not in vis:\n                s.append(v)\nprint(orden)",
+'u11-9': "from collections import deque\ne = {'A': {'C', 'H'}, 'C': {'A', 'F', 'H', 'S'}, 'F': {'C', 'S'}, 'H': {'A', 'C', 'S'}, 'S': {'H', 'C', 'F'}}\nhops = {'A': 0}\nq = deque(['A'])\nwhile q:\n    u = q.popleft()\n    for v in e[u]:\n        if v not in hops:\n            hops[v] = hops[u] + 1\n            q.append(v)\nprint(hops['F'])",
+'u11-13': "aristas = [(0, 1), (1, 2), (0, 2), (3, 4), (5, 6), (6, 7)]\ne = {i: set() for i in range(9)}\nfor a, b in aristas:\n    e[a].add(b)\n    e[b].add(a)\nvis = set()\nc = 0\nfor a in e:\n    if a not in vis:\n        c += 1\n        s = [a]\n        while s:\n            u = s.pop()\n            if u not in vis:\n                vis.add(u)\n                s.extend(e[u] - vis)\nprint(c)",
+'u11-19': "hops = {0: 0, 1: 1, 2: 2}   # el 3 nunca se alcanzó\nB = 3\nprint(hops.get(B, 0) <= 6, B in hops)"
+});

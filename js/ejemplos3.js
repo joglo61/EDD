@@ -76,3 +76,54 @@ function initRango(){
   };
   ['rgA', 'rgS'].forEach(id => $e(id).addEventListener('input', upd)); upd();
 }
+
+/* ---------- Unidad 11: grafos ---------- */
+const LAB_GRAFO = () => `<div class="lab" id="labGrafo">
+  <p class="lab-title">Simulador: BFS, DFS, saltos y componentes</p>
+  <p class="lab-sub">Escribe las aristas como <code>A-C, A-H, ...</code> (grafo no dirigido) y el nodo de partida. Los vecinos se visitan en orden alfabético.</p>
+  <div class="row"><label class="inl wide">Aristas <input type="text" id="grE" value="A-C, A-H, C-F, C-H, C-S, F-S, H-S, X-Y" aria-label="Aristas" style="flex:1"></label><label class="inl">Inicio <input type="text" id="grS" value="A" class="short" aria-label="Nodo de partida"></label></div>
+  <div class="tbl"><table><thead><tr><th>Paso</th><th>Sale u</th><th>Cola (BFS)</th><th>hops</th></tr></thead><tbody id="grBfs"></tbody></table></div>
+  <div class="tbl"><table><thead><tr><th>Paso</th><th>Sale u</th><th>¿Nuevo?</th><th>Pila (DFS) después</th></tr></thead><tbody id="grDfs"></tbody></table></div>
+  <div class="stats"><span>N (nodos) <b id="grN">0</b></span><span>M (aristas) <b id="grM">0</b></span><span>Componentes <b id="grC">0</b></span></div>
+  <div class="log" id="grLog"></div>
+</div>`;
+function initGrafo(){
+  const upd = () => {
+    const e = new Map();
+    const add = (a, b) => { if (!e.has(a)) e.set(a, new Set()); e.get(a).add(b); };
+    let M = 0;
+    $e('grE').value.split(',').forEach(t => {
+      const p = t.trim().split(/\s*-\s*/);
+      if (p.length === 2 && p[0] && p[1]){ add(p[0], p[1]); add(p[1], p[0]); M++; }
+    });
+    const s = $e('grS').value.trim(), nb = u => [...(e.get(u) || [])].sort();
+    $e('grN').textContent = e.size; $e('grM').textContent = M;
+    if (!e.has(s)){ $e('grBfs').innerHTML = $e('grDfs').innerHTML = ''; $e('grC').textContent = '–'; exLog($e('grLog'), ['El nodo de partida no está en el grafo.']); return; }
+    // BFS con saltos
+    const hops = new Map([[s, 0]]); let q = [s], paso = 0, rows = [], orden = [];
+    while (q.length){
+      const u = q.shift(); orden.push(u);
+      nb(u).forEach(v => { if (!hops.has(v)){ hops.set(v, hops.get(u) + 1); q.push(v); } });
+      rows.push(`<tr><td>${++paso}</td><td class="mono">${esc3(u)}</td><td class="mono">[${q.map(esc3).join(', ')}]</td><td class="mono">${[...hops].map(([k, h]) => esc3(k) + ':' + h).join(' ')}</td></tr>`);
+    }
+    $e('grBfs').innerHTML = rows.join('');
+    // DFS
+    const vis = new Set(); let st = [s], od = []; rows = []; paso = 0;
+    while (st.length){
+      const u = st.pop(); const nuevo = !vis.has(u);
+      if (nuevo){ vis.add(u); od.push(u); nb(u).forEach(v => { if (!vis.has(v)) st.push(v); }); }
+      rows.push(`<tr><td>${++paso}</td><td class="mono">${esc3(u)}</td><td>${nuevo ? 'Sí' : 'No, ya visitado'}</td><td class="mono">[${st.map(esc3).join(', ')}]</td></tr>`);
+    }
+    $e('grDfs').innerHTML = rows.join('');
+    // componentes
+    const seen = new Set(); let c = 0;
+    for (const a of e.keys()){
+      if (seen.has(a)) continue; c++; const t = [a];
+      while (t.length){ const u = t.pop(); if (seen.has(u)) continue; seen.add(u); nb(u).forEach(v => { if (!seen.has(v)) t.push(v); }); }
+    }
+    $e('grC').textContent = c;
+    const fuera = [...e.keys()].filter(k => !hops.has(k));
+    exLog($e('grLog'), ['Orden BFS: ' + orden.join(' → '), 'Orden DFS: ' + od.join(' → '), fuera.length ? 'Inalcanzables desde ' + s + ': ' + fuera.join(', ') + ' (no aparecen en hops).' : 'Todos los nodos son alcanzables desde ' + s + '.', 'Cada nodo se procesa una vez y cada arista dos: O(N + M).']);
+  };
+  ['grE', 'grS'].forEach(id => $e(id).addEventListener('input', upd)); upd();
+}
