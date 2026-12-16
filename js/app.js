@@ -10,7 +10,7 @@ function renderNav(){
   const cur = location.hash.slice(1) || 'inicio';
   const found = corteOf(cur);
   if (found) store.set('edd-corte', found);
-  const cc = cur === 'inicio' ? null : (found || store.get('edd-corte', 1));
+  const cc = (cur === 'inicio' || cur === 'curso') ? null : (found || store.get('edd-corte', 1));
   const link = (id, num, kick, label, badge) => `<a href="#${id}" class="${cur === id ? 'on' : ''}"${cur === id ? ' aria-current="page"' : ''}><span class="num">${num}</span><span class="nlbl"><span class="kick">${kick}</span><span class="ttl">${label}</span></span>${badge || ''}</a>`;
   const sw = `<div class="cutsw" role="group" aria-label="Corte">${[1, 2].map(c => `<a href="#${cutUnits(c)[0].id}" class="${cc === c ? 'on' : ''}"${cc === c ? ' aria-current="true"' : ''}><b>${c === 1 ? 'Primer' : 'Segundo'} corte</b><small>Unidades ${CUT[c].range}</small></a>`).join('')}</div>`;
   const cutLinks = c => cutUnits(c).map(u => link(u.id, u.num, 'Unidad ' + u.num, u.short, scoreBadge(u.id))).join('') +
@@ -18,7 +18,7 @@ function renderNav(){
     link(CUT[c].hash, 'Σ', 'Simulacro', 'Resumen y simulacro', scoreBadge(CUT[c].fin)) +
     link(c === 1 ? 'p1' : 'q1', 'N1', 'Nivel 1', '¿Qué imprime? Opciones', scoreBadge(c === 1 ? 'p1' : 'q1')) +
     link(c === 1 ? 'p2' : 'q2', 'N2', 'Nivel 2', 'Respuesta abierta', scoreBadge(c === 1 ? 'p2' : 'q2'));
-  document.getElementById('nav').innerHTML = link('inicio', '~', 'Inicio', 'Elegir corte', '<span></span>') + sw +
+  document.getElementById('nav').innerHTML = link('inicio', '~', 'Inicio', 'Elegir corte', '<span></span>') + link('curso', 'Σ', 'Todo el curso', 'Resumen del curso', '<span></span>') + sw +
     (cc ? '<div class="grp">' + (cc === 1 ? 'Primer' : 'Segundo') + ' corte</div>' + cutLinks(cc) : '') +
     '<div class="sep"></div><div class="grp">Práctica</div>' +
     link('practica', 'P', 'Parciales', 'Ejercicios de parciales', '<span></span>') +
@@ -53,6 +53,8 @@ function route(){
   } else if (id === 'resumen2'){
     v.innerHTML = `<div class="page">` + chips(SUMMARY2()) + `<section class="quiz" id="quiz"></section></div>`;
     renderQuiz(examQuiz(2), true);
+  } else if (id === 'curso'){
+    v.innerHTML = `<div class="page">` + chips(CURSO()) + `</div>`;
   } else if (id === 'practica'){
     v.innerHTML = `<div class="page">` + chips(PRACTICA()) + `</div>`;
   } else if (id === 'arboles'){

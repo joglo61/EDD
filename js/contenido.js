@@ -618,6 +618,8 @@ const HOME = () => `
 <h2>Elige qué corte estudiar</h2>
 <div class="cuts">${[1, 2].map(c => { const us = cutUnits(c), tot = us.length + 3, ids = [...us.map(u => u.id), CUT[c].fin, c === 1 ? 'p1' : 'q1', c === 1 ? 'p2' : 'q2'], ok = ids.filter(i => best(i) >= 80).length; return `<a class="cutcard" href="#${us[0].id}"><span class="cc-k">${c === 1 ? 'Primer' : 'Segundo'} corte</span><b class="cc-t">${c === 1 ? 'Arreglos, listas, pilas, colas y montículos' : 'Árboles de búsqueda, AVL, hashing y conjuntos'}</b><span class="cc-u">${us.map(u => `<span>U${u.num} ${u.short}</span>`).join('')}</span><span class="cc-f"><span>${ok} de ${tot} pruebas aprobadas</span><span class="cc-go">Entrar</span></span></a>`; }).join('')}</div>
 ${KEY}
+<h2>Resumen del curso</h2>
+<div class="units"><a class="unit-row" href="#curso"><span class="idx">Σ</span><span><b>Resumen del curso</b><small>Costo de cada estructura en una tabla, y acceso al resumen de cada corte</small></span><span></span></a></div>
 <h2>Práctica de los dos cortes</h2>
 <div class="units"><a class="unit-row" href="#practica"><span class="idx">P</span><span><b>Ejercicios de parciales</b><small>Nivel 1 y nivel 2 de cada corte</small></span><span></span></a><a class="unit-row" href="#codigo"><span class="idx">{}</span><span><b>Punto de código</b><small>Escribes la solución y el juez la califica</small></span><span></span></a><a class="unit-row" href="#parcial"><span class="idx">MP</span><span><b>Modo parcial</b><small>Simulacro con cronómetro, por corte</small></span><span></span></a><a class="unit-row" href="#arboles"><span class="idx">Á</span><span><b>Diseñador de árboles</b><small>Dibuja montículos y árboles de búsqueda</small></span><span></span></a></div>
 <h2>Cómo usar esta guía</h2>

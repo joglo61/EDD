@@ -471,8 +471,6 @@ ${tbl(['Operación','Costo','Idea'],[
 ['Componentes conectados','[[O(N + M)]]','Un recorrido por cada nodo sin visitar; no es O(N·(N + M))'],
 ['Grafo: matriz de adyacencia / dict de conjuntos','[[O(N²)]] / [[O(N + M)]] de memoria','Consultar una arista cuesta [[O(1)]] en ambos'],
 ['Árbol de prefijos: insertar, buscar, borrar (palabra de L letras)','[[O(L)]]','No depende de cuántas palabras (N) haya; listar las que comparten un prefijo cuesta [[O(L + E)]]']])}
-<h3>Resumen del curso</h3>
-${TABLA_CURSO()}
 <h2>26 trampas de parcial</h2>
 <ol>
 <li>En un ABB la regla de orden vale para <b>toda la descendencia</b>, no solo para el hijo directo.</li>

@@ -502,9 +502,7 @@ print(a.count)                      # 3
 print(a.traverse())                 # ['mar', 'marca', 'marte']`)}
 <p class="note"><b>Ojo con el borrado de la clase.</b> Cuando el nodo tiene hijos (caso 2), el método cambia <code>end</code> a False pero <b>no resta de <code>count</code></b> y no devuelve nada. Con <code>insert('mar'); insert('maria'); delete('mar')</code> queda <code>count = 2</code> aunque solo existe una palabra. La prueba de la diapositiva no lo muestra porque borra un nodo hoja (caso 3). Si el parcial pide el valor de <code>count</code>, trázalo con el código tal como está; para corregirlo basta con restar 1 y devolver True también en el caso 2 si la palabra existía (<code>end</code> era True).</p>
 
-<h2>6. Resumen del curso</h2>
-<p>Costo de las operaciones principales de cada estructura. La comilla (′) marca un valor amortizado.</p>
-${TABLA_CURSO()}
+<p class="note">El resumen de todo el curso (una tabla con todas las estructuras) está en la pestaña <a href="#curso">Resumen del curso</a>.</p>
 `,
 quiz:[
 {q:'«Trie» viene de retrieval. ¿Qué es un árbol de prefijos?', o:['Un árbol binario ordenado por prefijos','Un árbol donde cada nodo puede tener cero o más hijos y las palabras quedan a lo largo de los caminos','Un heap de cadenas','Una tabla hash de letras'], a:1, w:'No es necesariamente binario y la palabra no está en un nodo: es el camino desde la raíz.'},
@@ -541,3 +539,13 @@ Object.assign(QHINTS2, {
 'u12-17': "palabras = ['maria', 'mar', 'marca', 'marte']\npalabras.remove('maria')\nprint(palabras)   # mar sigue siendo palabra",
 'u12-18': "# el nodo final de 'mar' no tiene hijos\nhijos_de_mar = {}\nprint(len(hijos_de_mar) > 0)"
 });
+
+/* ============ Resumen del curso (pestaña propia) ============ */
+const CURSO = () => `
+<p class="kicker">Todo el curso</p>
+<h1>Resumen del curso</h1>
+<p class="lead">Una sola tabla con el costo de insertar, buscar y borrar en cada estructura. La comilla (′) marca un valor amortizado.</p>
+${TABLA_CURSO()}
+<h2>Resumen por corte</h2>
+<div class="units">${[1, 2].map(c => `<a class="unit-row" href="#${CUT[c].hash}"><span class="idx">Σ</span><span><b>${c === 1 ? 'Primer' : 'Segundo'} corte</b><small>Unidades ${CUT[c].range}: tablas, trampas de parcial y simulacro</small></span><span></span></a>`).join('')}</div>
+`;
