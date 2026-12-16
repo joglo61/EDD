@@ -368,3 +368,176 @@ Object.assign(QHINTS2, {
 'u11-13': "aristas = [(0, 1), (1, 2), (0, 2), (3, 4), (5, 6), (6, 7)]\ne = {i: set() for i in range(9)}\nfor a, b in aristas:\n    e[a].add(b)\n    e[b].add(a)\nvis = set()\nc = 0\nfor a in e:\n    if a not in vis:\n        c += 1\n        s = [a]\n        while s:\n            u = s.pop()\n            if u not in vis:\n                vis.add(u)\n                s.extend(e[u] - vis)\nprint(c)",
 'u11-19': "hops = {0: 0, 1: 1, 2: 2}   # el 3 nunca se alcanzó\nB = 3\nprint(hops.get(B, 0) <= 6, B in hops)"
 });
+
+/* ============ Unidad 12 (segundo corte): árboles de prefijos ============ */
+const TABLA_CURSO = () => tbl(['Estructura','Inserción','Búsqueda','Borrado'],[
+['Arreglo','[[O(N)]]','[[O(log N)]] si está ordenado; [[O(N)]] si no','[[O(N)]]'],
+['Arreglo dinámico','[[O(1)]]′ si es al final','[[O(log N)]] si está ordenado; [[O(N)]] si no','[[O(1)]]′ si es al final'],
+['Lista enlazada (y deque)','[[O(1)]] al inicio o al final; [[O(N)]] en otros casos','[[O(N)]]','[[O(1)]] al inicio o al final; [[O(N)]] en otros casos'],
+['Cola','[[O(1)]] el push','[[O(N)]]','[[O(1)]] el pop'],
+['Pila','[[O(1)]] el push','[[O(N)]]','[[O(1)]] el pop'],
+['Montículo binario','[[O(log N)]]','[[O(N)]]','[[O(log N)]] si es la cima; [[O(N)]] en otros casos'],
+['Árbol binario de búsqueda','[[O(N)]]','[[O(N)]]','[[O(N)]]'],
+['Árbol AVL','[[O(log N)]]','[[O(log N)]]','[[O(log N)]]'],
+['Conjunto (hashing)','[[O(1)]]′','[[O(1)]]','[[O(1)]]′'],
+['Diccionario (hashing)','[[O(1)]]′','[[O(1)]]','[[O(1)]]′'],
+['Grafo (según la diapositiva)','[[O(E)]]′','[[O(1)]]','[[O(1)]]′'],
+['Árbol de prefijos','[[O(L)]]′','[[O(L)]]','[[O(L)]]′']]);
+
+UNITS.push(
+{
+id:'u12', num:'12', corte:2, title:'Árboles de prefijos (tries)', short:'Tries',
+lead:'Un trie guarda palabras a lo largo de sus ramas. Buscar, insertar y borrar cuestan [[O(L)]], con L el largo de la palabra y sin importar cuántas haya.',
+body: () => `
+<h2>1. Qué es un árbol de prefijos</h2>
+<p>Un <b>árbol de prefijos</b> o <b>trie</b> (de <i>retrieval</i>) es un árbol, no necesariamente binario, con dos características:</p>
+<ul><li>Cada nodo puede tener <b>cero o más hijos</b>.</li>
+<li>Los elementos <b>no quedan guardados en los nodos</b>, sino a lo largo del camino que va de la raíz hacia abajo.</li></ul>
+<p>Dado un alfabeto A (por ejemplo las letras a-z), se almacenan elementos formados por caracteres de A. El uso más común es un lemario, para buscar qué palabras comparten un prefijo (el autocompletar de un buscador).</p>
+<p>Con las palabras PAZ, PERA, PAN, PERO, PEZ, PESO y PANA el árbol tiene una sola rama P y de ella salen A y E; cada letra es un nodo y cada palabra es un camino.</p>
+<h3>¿Cómo saber si una rama es una palabra?</h3>
+<p>PA está en el árbol (es el camino de PAZ), pero PA no es una palabra. Por eso:</p>
+<ol><li>Cada nodo lleva un atributo de finalización <code>end</code> (<code>is_end_of_word</code>): True si el camino hasta ahí es una palabra completa.</li>
+<li>La <b>raíz es un nodo vacío</b>: no representa ninguna letra.</li></ol>
+${code(`class TrieNode:
+    def __init__(self):
+        self.children = {}            # letra -> TrieNode (un diccionario)
+        self.is_end_of_word = False
+
+class Trie:
+    def __init__(self):
+        self.root = TrieNode()        # raíz vacía
+        self.count = 0                # cuántas palabras hay`)}
+<p>Los hijos se guardan en un <b>diccionario</b>: consultar si una letra es hija cuesta [[O(1)]].</p>
+
+${LAB_TRIE()}
+
+<h2>2. Búsqueda e inserción</h2>
+<p><b>Buscar</b> X: se parte de la raíz y se baja siguiendo cada carácter de X. Si en algún punto el carácter no es hijo, no está (False). Si se llega al final de X, se devuelve el <code>end</code> del nodo actual.</p>
+<p><b>Insertar</b> X: igual, pero cuando el carácter no es hijo se <b>crea el nodo</b> y se sigue. Al terminar X, se pone <code>end = True</code>.</p>
+${code(`def insert(self, word):
+    node = self.root
+    for char in word:
+        if char not in node.children:
+            node.children[char] = TrieNode()
+        node = node.children[char]
+    if not node.is_end_of_word:       # evita contar dos veces la misma palabra
+        node.is_end_of_word = True
+        self.count += 1
+
+def search(self, word):
+    node = self.root
+    for char in word:
+        if char not in node.children:
+            return False
+        node = node.children[char]
+    return node.is_end_of_word          # PE existe como camino, pero end es False
+
+def startsWithPrefix(self, prefix):
+    node = self.root
+    for char in prefix:
+        if char not in node.children:
+            return False
+        node = node.children[char]
+    return len(node.children) > 0       # hay palabras más largas con ese prefijo`)}
+<p>Ambas cuestan [[O(L)]], con L el largo de la palabra e <b>independiente</b> de cuántas palabras (N) haya en el árbol. Una lista de N palabras tarda [[O(N)]] en buscar; el trie no. La inserción es [[O(L)]] amortizado por los nodos que se crean.</p>
+<p class="note"><code>startsWithPrefix</code> devuelve True solo si el prefijo tiene <b>hijos</b>: es un prefijo de una palabra más larga. Si en el trie solo está <code>mar</code>, <code>startsWithPrefix('mar')</code> da False.</p>
+<h3>Con conteo de elementos</h3>
+<p>Si además se quiere la frecuencia de cada palabra, se cambia el booleano por un contador <code>cant</code> (0 si el nodo no cierra ninguna palabra). Insertar PAR, PAN, PEZ, PAR deja <code>cant = 2</code> en PAR y 1 en PAN y PEZ. El atributo <code>end</code> queda redundante (<code>cant &gt; 0</code>), pero se puede mantener.</p>
+
+<h2>3. Borrado</h2>
+<p>Al borrar X hay tres escenarios:</p>
+${tbl(['Caso','Qué se hace','Ejemplo (palabras: PAZ PERA PAN PERO PEZ PESO PANA)'],[
+['1. X no está en el árbol','El árbol no se modifica','Borrar PAS'],
+['2. X está y su nodo final tiene hijos (es prefijo de otras)','Solo se cambia <code>end</code> a False','Borrar PAN: sigue existiendo PANA'],
+['3. X está y su nodo final no tiene hijos','Se borran sus nodos de atrás hacia adelante hasta llegar a uno que sea terminal o tenga otros hijos','Borrar PEZ: se quita la Z y se detiene en E, que tiene más hijos. Borrar PERA: se quita la A y se detiene en R, que tiene a O']])}
+${code(`def delete(self, word):
+    q = deque()
+    node = self.root
+    for char in word:
+        if char not in node.children:
+            return False                # caso 1
+        else:
+            q.append(node)              # se guarda el camino de ida
+            node = node.children[char]
+    if len(node.children) > 0:
+        node.is_end_of_word = False     # caso 2
+    else:                               # caso 3
+        for char in word[::-1]:         # de la última letra hacia atrás
+            node = q.pop()
+            node.children.pop(char)
+            if node.is_end_of_word or len(node.children) > 0:
+                break
+        self.count -= 1
+        return True`)}
+<p>Costo: [[O(L)]], igual que la búsqueda.</p>
+
+<h2>4. Elementos que comparten un prefijo</h2>
+<p>Para listar las palabras que empiezan con X: 1) encontrar el nodo final q de X, y 2) hacer un DFS desde q, armando la palabra y agregándola cuando un nodo es terminal.</p>
+${code(`def _traverseRecursively(self, node, current_word, words_list):
+    if node.is_end_of_word:
+        words_list.append(current_word)
+    for char, child_node in node.children.items():
+        self._traverseRecursively(child_node, current_word + char, words_list)
+
+def traverse(self):                     # todas las palabras (prefijo vacío)
+    words_list = []
+    self._traverseRecursively(self.root, '', words_list)
+    return words_list`)}
+<p>Con X = PE el DFS arranca en el nodo de PE y encuentra PERA, PERO, PESO, PEZ. Costo: [[O(L + E)]], con L el largo de X y E la cantidad de elementos con X de prefijo. Con X vacío es [[O(N)]]: se recorre todo el árbol.</p>
+<p class="note">El orden de la lista sale de los diccionarios: las letras se visitan en el orden en que se insertaron, no en orden alfabético. Con PAZ insertada antes que PAN, el recorrido da PAZ antes que PAN.</p>
+
+<h2>5. Prueba de escritorio de la clase</h2>
+${code(`a = Trie()
+palabras = ['maria', 'mar', 'marca', 'marte']
+for p in palabras:
+    a.insert(p)
+
+print(a.search('marte'))            # True
+print(a.search('mano'))             # False: la 'n' no es hija de la 'a' → mano no está
+print(a.startsWithPrefix('ma'))     # True
+a.delete('maria')                   # caso 3: se quitan la 'a' y la 'i'; la 'r' tiene más hijos
+print(a.search('maria'))            # False
+print(a.count)                      # 3
+print(a.traverse())                 # ['mar', 'marca', 'marte']`)}
+<p class="note"><b>Ojo con el borrado de la clase.</b> Cuando el nodo tiene hijos (caso 2), el método cambia <code>end</code> a False pero <b>no resta de <code>count</code></b> y no devuelve nada. Con <code>insert('mar'); insert('maria'); delete('mar')</code> queda <code>count = 2</code> aunque solo existe una palabra. La prueba de la diapositiva no lo muestra porque borra un nodo hoja (caso 3). Si el parcial pide el valor de <code>count</code>, trázalo con el código tal como está; para corregirlo basta con restar 1 y devolver True también en el caso 2 si la palabra existía (<code>end</code> era True).</p>
+
+<h2>6. Resumen del curso</h2>
+<p>Costo de las operaciones principales de cada estructura. La comilla (′) marca un valor amortizado.</p>
+${TABLA_CURSO()}
+`,
+quiz:[
+{q:'«Trie» viene de retrieval. ¿Qué es un árbol de prefijos?', o:['Un árbol binario ordenado por prefijos','Un árbol donde cada nodo puede tener cero o más hijos y las palabras quedan a lo largo de los caminos','Un heap de cadenas','Una tabla hash de letras'], a:1, w:'No es necesariamente binario y la palabra no está en un nodo: es el camino desde la raíz.'},
+{q:'¿Por qué cada nodo lleva el atributo end?', o:['Para saber cuántos hijos tiene','Para distinguir un camino que es palabra de uno que solo es prefijo (PA frente a PAZ)','Para ordenar las palabras','Para guardar el último carácter'], a:1, w:'PA existe como camino, pero no es una palabra a menos que su nodo tenga end = True.'},
+{q:'¿Qué representa la raíz de un trie?', o:['La primera letra de la primera palabra','Un nodo vacío','La palabra más corta','La palabra más larga'], a:1, w:'La raíz no tiene letra: de ella cuelgan las primeras letras de todas las palabras.'},
+{q:'¿Cómo se guardan los hijos de un nodo en la implementación de la clase?', o:['En una lista','En un diccionario letra → nodo','En un set de letras','En una matriz de 26 columnas'], a:1, w:'children = {}: consultar si una letra es hija cuesta O(1).'},
+{q:'Buscar una palabra de L letras en un trie con N palabras cuesta:', o:['O(N)','O(L)','O(N · L)','O(log N)'], a:1, w:'Se baja una letra por paso. No depende de cuántas palabras haya.'},
+{q:'Palabras insertadas: PAZ, PERA, PAN, PERO, PEZ, PESO, PANA. ¿Qué devuelve search("PE")?', o:['True','False','Un error','La lista de palabras con PE'], a:1, w:'PE existe como camino pero su nodo tiene end = False.'},
+{q:'Mismo trie. ¿Qué devuelve search("PANA")?', o:['True','False','Un error','None'], a:0, w:'El camino P-A-N-A existe y el nodo de la última A es terminal.'},
+{q:'Insertar una palabra que ya es prefijo de otra (PA cuando existe PAZ) hace:', o:['Crear dos nodos','Solo cambiar end a True en el nodo de la A','Reemplazar PAZ','Nada'], a:1, w:'No hace falta nodos nuevos: el camino ya existe. Solo se marca como palabra.'},
+{q:'La inserción de una palabra de L letras en un trie cuesta:', o:['O(1)','O(L) (amortizado)','O(N)','O(N · L)'], a:1, w:'Se recorre una letra a la vez, creando los nodos que falten.'},
+{q:'Palabras: PAZ, PERA, PAN, PERO, PEZ, PESO, PANA. Se borra PAS. ¿Qué pasa?', o:['Se borra el nodo S','El árbol no se modifica','Se borra PAZ','Error'], a:1, w:'Caso 1: X no está en el árbol.'},
+{q:'Mismas palabras. Se borra PAN. ¿Qué se modifica?', o:['Se borran los nodos P, A y N','Solo el end del nodo N pasa a False (PANA lo usa)','Se borra PANA','Nada'], a:1, w:'Caso 2: el nodo terminal tiene hijos, así que es prefijo de otra palabra.'},
+{q:'Mismas palabras. Se borra PEZ. ¿Cuántos nodos se eliminan?', o:['1: solo la Z','2: la Z y la E','3: Z, E y P','Ninguno'], a:0, w:'Se quita la Z y se detiene en E porque la E tiene más hijos (R y S).'},
+{q:'Mismas palabras. Se borra PERA. ¿Qué nodos se eliminan?', o:['Solo la A final','La A y la R','R, A y E','Ninguno'], a:0, w:'Se quita la A final y se para en la R, que sigue teniendo a O (PERO).'},
+{q:'Listar las E palabras que comparten un prefijo X de L letras cuesta:', o:['O(L)','O(L + E)','O(N)','O(L · E)'], a:1, w:'L para llegar al nodo de X y luego un DFS que visita las E palabras.'},
+{q:'Palabras: PAZ, PERA, PAN, PERO, PEZ, PESO, PANA. ¿Cuántas palabras tienen el prefijo PE?', o:['3','4','5','2'], a:1, w:'PERA, PERO, PESO y PEZ.'},
+{q:'Trie con contador cant. Se insertan PAR, PAN, PEZ, PAR. ¿Cuánto vale cant en el nodo final de PAR?', o:['1','2','3','0'], a:1, w:'PAR se insertó dos veces.'},
+{q:'a = Trie(); se insertan "sol", "sol", "sal". ¿Cuánto vale a.count con el insert de la clase?', o:['3','2','1','0'], a:1, w:'La segunda inserción de "sol" no cambia nada: solo cuenta si end era False.'},
+{q:'Se insertan maria, mar, marca, marte y se borra maria. ¿Qué imprime a.traverse()?', o:["['mar', 'marca', 'marte']","['marca', 'marte']","['mar', 'maria', 'marca', 'marte']","[]"], a:0, w:'maria era una hoja (caso 3): se quitan la i y la a. mar sigue siendo palabra.'},
+{q:'El trie solo contiene "mar". ¿Qué devuelve startsWithPrefix("mar")?', o:['True','False','Un error','"mar"'], a:1, w:'Solo es True si el prefijo tiene hijos: aquí el nodo final no tiene ninguno.'},
+{q:'Según el resumen del curso, ¿cuál estructura garantiza buscar en O(log N) aun en el peor caso?', o:['Árbol binario de búsqueda','Árbol AVL','Montículo binario','Lista enlazada'], a:1, w:'El ABB puede degenerar a O(N); el AVL se balancea.'}
+]
+}
+);
+
+Object.assign(QHINTS2, {
+'u12-4': "# bajar una letra por paso: el costo depende de la longitud de la palabra\npalabra = 'peso'\nprint(len(palabra))   # pasos = L",
+'u12-5': "# 'pe' es un camino, pero ¿es una palabra completa?\npalabras = {'paz', 'pera', 'pan', 'pero', 'pez', 'peso', 'pana'}\nprint('pe' in palabras)",
+'u12-6': "palabras = {'paz', 'pera', 'pan', 'pero', 'pez', 'peso', 'pana'}\nprint('pana' in palabras)",
+'u12-14': "palabras = ['paz', 'pera', 'pan', 'pero', 'pez', 'peso', 'pana']\nprint([p for p in palabras if p.startswith('pe')])",
+'u12-15': "cant = {}\nfor p in ['par', 'pan', 'pez', 'par']:\n    cant[p] = cant.get(p, 0) + 1\nprint(cant['par'])",
+'u12-16': "# insert solo cuenta si la palabra todavía no era palabra\npalabras = set()\ncount = 0\nfor p in ['sol', 'sol', 'sal']:\n    if p not in palabras:\n        palabras.add(p)\n        count += 1\nprint(count)",
+'u12-17': "palabras = ['maria', 'mar', 'marca', 'marte']\npalabras.remove('maria')\nprint(palabras)   # mar sigue siendo palabra",
+'u12-18': "# el nodo final de 'mar' no tiene hijos\nhijos_de_mar = {}\nprint(len(hijos_de_mar) > 0)"
+});

@@ -127,3 +127,43 @@ function initGrafo(){
   };
   ['grE', 'grS'].forEach(id => $e(id).addEventListener('input', upd)); upd();
 }
+
+/* ---------- Unidad 12: árboles de prefijos ---------- */
+const LAB_TRIE = () => `<div class="lab" id="labTrie">
+  <p class="lab-title">Simulador: árbol de prefijos</p>
+  <p class="lab-sub">Inserta, busca y borra palabras (minúsculas) y mira cómo cambia el árbol. El punto verde marca <code>end = True</code>. El camino de la última operación queda resaltado.</p>
+  <div class="row"><label class="inl wide">Palabra <input type="text" id="trW" value="peso" aria-label="Palabra o prefijo" style="flex:1" autocomplete="off"></label></div>
+  <div class="row"><button class="primary" id="trIns">Insertar</button><button id="trSea">Buscar</button><button id="trPre">Prefijo</button><button id="trDel">Borrar</button><button id="trRes">Reiniciar</button></div>
+  <div class="trie" id="trTree"></div>
+  <div class="stats"><span>Palabras (count) <b id="trCnt">0</b></span><span>Nodos <b id="trNod">0</b></span></div>
+  <div class="log" id="trLog"></div>
+</div>`;
+function initTrie(){
+  const mk = () => ({ ch: new Map(), end: false });
+  const BASE = ['paz', 'pera', 'pan', 'pero', 'pez', 'pana'];
+  let root, count, path = [];
+  const ins = w => { let n = root; for (const c of w){ if (!n.ch.has(c)) n.ch.set(c, mk()); n = n.ch.get(c); } if (!n.end){ n.end = true; count++; } };
+  const walk = w => { let n = root; const p = [root]; for (const c of w){ if (!n.ch.has(c)) return { n: null, p, miss: c }; n = n.ch.get(c); p.push(n); } return { n, p }; };
+  const nodes = n => [...n.ch.values()].reduce((s, h) => s + 1 + nodes(h), 0);
+  const draw = () => {
+    const hot = new Set(path);
+    const rec = (n, c) => `<li><span class="tn${hot.has(n) ? ' hot' : ''}">${c || '·'}${n.end ? '<i class="ed"></i>' : ''}</span>${n.ch.size ? '<ul>' + [...n.ch].map(([k, h]) => rec(h, k)).join('') + '</ul>' : ''}</li>`;
+    $e('trTree').innerHTML = '<ul class="trie-root">' + rec(root, '') + '</ul>';
+    $e('trCnt').textContent = count; $e('trNod').textContent = nodes(root);
+  };
+  const reset = () => { root = mk(); count = 0; path = []; BASE.forEach(ins); draw(); exLog($e('trLog'), ['Árbol inicial: ' + BASE.join(', ') + '.', 'Raíz vacía (·). Cada letra es un nodo y cada palabra es un camino.']); };
+  const val = () => $e('trW').value.trim().toLowerCase().replace(/[^a-zñ]/g, '');
+  const listar = (n, cur, out) => { if (n.end) out.push(cur); n.ch.forEach((h, k) => listar(h, cur + k, out)); };
+  $e('trIns').onclick = () => { const w = val(); if (!w) return; const antes = nodes(root); ins(w); path = walk(w).p; draw(); exLog($e('trLog'), ['Insertar ' + w + ': ' + (nodes(root) - antes) + ' nodo(s) nuevo(s).', 'Cuesta O(L), con L = ' + w.length + ' letras.']); };
+  $e('trSea').onclick = () => { const w = val(); if (!w) return; const r = walk(w); path = r.p; draw(); exLog($e('trLog'), [r.n ? 'search(' + w + ') = ' + (r.n.end ? 'True' : 'False') : 'search(' + w + ') = False: ' + r.miss + ' no es hija.', r.n && !r.n.end ? 'El camino existe pero end = False: es solo un prefijo.' : '', 'Cuesta O(L) = ' + w.length + ' pasos como máximo.'].filter(Boolean)); };
+  $e('trPre').onclick = () => { const w = val(); const r = walk(w); path = r.p; draw(); if (!r.n){ exLog($e('trLog'), ['Ninguna palabra empieza con «' + w + '».']); return; } const out = []; listar(r.n, w, out); exLog($e('trLog'), ['Palabras con prefijo «' + w + '»: ' + (out.join(', ') || 'ninguna') + '.', 'DFS desde el nodo del prefijo: O(L + E), con E = ' + out.length + '.']); };
+  $e('trDel').onclick = () => {
+    const w = val(); if (!w) return; const r = walk(w);
+    if (!r.n || !r.n.end){ path = r.p; draw(); exLog($e('trLog'), ['Caso 1: «' + w + '» no está en el árbol. No se modifica nada.']); return; }
+    if (r.n.ch.size){ r.n.end = false; count--; path = r.p; draw(); exLog($e('trLog'), ['Caso 2: «' + w + '» es prefijo de otras palabras. Solo end pasa a False.', 'Nota: el código de la clase no resta de count en este caso; este simulador sí.']); return; }
+    let k = w.length, quitados = 0; const p = r.p;
+    while (k > 0){ p[k - 1].ch.delete(w[k - 1]); quitados++; k--; if (p[k].end || p[k].ch.size) break; }
+    count--; path = []; draw(); exLog($e('trLog'), ['Caso 3: se borran ' + quitados + ' nodo(s) desde la última letra hacia atrás.', 'Se detuvo en un nodo que es terminal o tiene otros hijos.']);
+  };
+  $e('trRes').onclick = reset; reset();
+}

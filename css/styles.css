@@ -774,3 +774,12 @@ nav .cutsw a.on small{color:var(--paper);opacity:.75}
 
 /* Unidad 10: fila resaltada en los simuladores de tabla */
 .lab tr.ok td{background:var(--good-soft)}
+
+/* Unidad 12: árbol de prefijos */
+.trie{overflow-x:auto;padding:.5rem 0}
+.trie ul{list-style:none;margin:0;padding-left:1.3rem;border-left:1px dashed var(--line)}
+.trie ul.trie-root{padding-left:0;border-left:0}
+.trie li{margin:.15rem 0}
+.trie .tn{display:inline-flex;align-items:center;gap:.3rem;min-width:1.8rem;justify-content:center;padding:.05rem .45rem;border:1px solid var(--line);border-radius:.4rem;font-family:var(--mono,monospace)}
+.trie .tn.hot{border-color:var(--accent);background:var(--accent-soft,transparent)}
+.trie .ed{display:inline-block;width:.5rem;height:.5rem;border-radius:50%;background:var(--good)}

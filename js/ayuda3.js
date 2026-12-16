@@ -86,3 +86,43 @@ for a in range(N):
                 visto[u] = True   # se marca al sacar de la pila
                 pila.extend(e[u])`}
 });
+
+/* Unidad 12 */
+Object.assign(NEEDS, {
+  r12: {tgt: [1, 0], con: ['trie_cont', 'lectura'],
+    in: 'N y Q, luego N productos (minúsculas, hasta 10 letras) y Q prefijos.',
+    out: 'Q líneas: cuántos productos distintos empiezan con cada prefijo.',
+    meta: 'O(L) por consulta con un árbol de prefijos; revisar los N productos por consulta sería O(N · Q).',
+    edge: 'Productos repetidos (cuentan una vez). Prefijo que no existe (0). Prefijo igual a un producto completo. Prefijo más largo que cualquier producto.',
+    plan: '1. Árbol de diccionarios; cada nodo guarda un contador. 2. Por cada producto, si es nuevo, sube 1 el contador de cada nodo de su camino. 3. Por cada prefijo, baja letra por letra: si falta una, imprime 0; si no, imprime el contador del último nodo.'},
+  d18: {tgt: [1, 0], con: ['trie_dfs', 'lectura'],
+    in: 'N, luego N palabras y por último el prefijo X.',
+    out: 'Las palabras distintas que empiezan con X, en orden alfabético, una por línea, o ninguna.',
+    meta: 'O(N · L) para armar el árbol y O(L + E) para listar.',
+    edge: 'X es una palabra completa (también se imprime). X sin palabras (ninguna). Palabras repetidas (se imprimen una vez).',
+    plan: '1. Insertar las palabras en un árbol de prefijos con marca de fin. 2. Bajar por las letras de X; si falta una, ninguna. 3. DFS desde ese nodo armando la palabra; al llegar a un fin, guardarla. 4. Ordenar e imprimir.'},
+  d19: {tgt: [1, 0], con: ['trie_cont', 'lectura'],
+    in: 'N y luego N palabras en minúsculas.',
+    out: 'El prefijo común más largo de todas las palabras, o ninguno.',
+    meta: 'O(N · L): se arma el árbol y se baja por el tramo sin ramificaciones.',
+    edge: 'Una sola palabra (el prefijo es la palabra). Palabras repetidas. Una palabra que es prefijo de otra. Ninguna letra en común.',
+    plan: '1. Insertar todas las palabras en un árbol de prefijos con marca de fin. 2. Desde la raíz, mientras el nodo tenga un único hijo y no sea fin de palabra, bajar y agregar esa letra. 3. Si el resultado es vacío, imprimir ninguno.'}
+});
+Object.assign(CONCEPTS, {
+  trie_cont: {t: 'Árbol de prefijos con diccionarios anidados', c: `raiz = {}
+for palabra in palabras:
+    nodo = raiz
+    for c in palabra:
+        nodo = nodo.setdefault(c, {})   # baja; crea el nodo si no existe
+    nodo['#'] = True                     # marca de fin de palabra
+# buscar: bajar con nodo.get(c) y parar si es None`},
+  trie_dfs: {t: 'Listar las palabras que cuelgan de un nodo', c: `pila = [(nodo, prefijo)]
+res = []
+while pila:
+    n, cur = pila.pop()
+    for k, hijo in n.items():
+        if k == '#':
+            res.append(cur)          # el camino hasta aquí es una palabra
+        else:
+            pila.append((hijo, cur + k))`}
+});
