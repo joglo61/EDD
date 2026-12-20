@@ -45,7 +45,7 @@ function bindNotas(root){
 function PRACTICA(){
   const n = (L, c) => L.filter(x => (x.corte || 1) === c).length;
   return `<p class="kicker">Práctica</p>${arrTitle('Parciales')}
-<p class="lead">Ejercicios basados en los 8 parciales del curso (2022-2 a 2026-1) y otros nuevos con el mismo estilo. Cada corte tiene sus propios ejercicios. Todas las respuestas se calcularon ejecutando el código.</p>
+<p class="lead">Ejercicios basados en los primeros parciales del curso (2022-2 a 2026-1), en los segundos parciales (2022-2 a 2025-2) y otros nuevos con el mismo estilo. Cada corte tiene sus propios ejercicios. Todas las respuestas se calcularon ejecutando el código.</p>
 <h2>Primer corte · unidades 02 a 06</h2>
 <div class="units">
 <a class="unit-row" href="#p1"><span class="idx">N1</span><span><b>Nivel 1: ¿qué imprime y cuál es su Big O?</b><small>${n(PRAC.L1, 1)} códigos, selección múltiple</small></span>${scoreBadge('p1')}</a>
@@ -53,15 +53,15 @@ function PRACTICA(){
 </div>
 <h2>Segundo corte · unidades 07 a 12</h2>
 <div class="units">
-<a class="unit-row" href="#q1"><span class="idx">N1</span><span><b>Nivel 1: ¿qué imprime y cuál es su Big O?</b><small>${n(PRAC.L1, 2)} códigos de árboles, hashing y conjuntos, selección múltiple</small></span>${scoreBadge('q1')}</a>
-<a class="unit-row" href="#q2"><span class="idx">N2</span><span><b>Nivel 2: respuesta abierta</b><small>${n(PRAC.L2, 2)} ejercicios sin opciones: ABB, AVL, hashing y conjuntos</small></span>${scoreBadge('q2')}</a>
+<a class="unit-row" href="#q1"><span class="idx">N1</span><span><b>Nivel 1: ¿qué imprime y cuál es su Big O?</b><small>${n(PRAC.L1, 2)} códigos de árboles, hashing, grafos y tries, selección múltiple</small></span>${scoreBadge('q1')}</a>
+<a class="unit-row" href="#q2"><span class="idx">N2</span><span><b>Nivel 2: respuesta abierta</b><small>${n(PRAC.L2, 2)} ejercicios sin opciones: AVL, montículo, tries, hashing y grafos</small></span>${scoreBadge('q2')}</a>
 </div>
 <h2>De los dos cortes</h2>
 <div class="units">
 <a class="unit-row" href="#codigo"><span class="idx">N3</span><span><b>Punto de código</b><small>Escribes la solución y se califica sola</small></span><span></span></a><a class="unit-row" href="#parcial"><span class="idx">MP</span><span><b>Modo parcial</b><small>Simulacro con cronómetro: uno por cada corte</small></span><span></span></a><a class="unit-row" href="#arboles"><span class="idx">Á</span><span><b>Diseñador de árboles</b><small>Simulador y retos para dibujar montículos y árboles de búsqueda</small></span><span></span></a>
 </div>
 <h2>Qué evalúa el profesor</h2>
-<ul><li>Prueba de escritorio de un código con deque, heapq, bisect o listas (primer corte), con ABB, AVL, tablas hash o conjuntos (segundo corte), y su Big O.</li><li>Dibujar un montículo, un árbol de búsqueda o un AVL tras insertar y borrar elementos.</li><li>Diseñar un algoritmo eficiente (40 a 50 % de la nota).</li></ul>
+<ul><li>Prueba de escritorio de un código con deque, heapq, bisect o listas (primer corte), con conjuntos, diccionarios, montículos o grafos (segundo corte), y su Big O.</li><li>Dibujar un montículo, un árbol de búsqueda, un AVL o un árbol de prefijos (trie) tras insertar y borrar elementos.</li><li>Diseñar un algoritmo eficiente (40 a 50 % de la nota).</li></ul>
 <p>Cómo responder en el nivel 2: escribe la salida tal cual (espacios o saltos de línea dan igual). Big O como <code>N log N</code>, <code>n^2</code> o <code>O(N²)</code>. Arreglos como <code>[1, 4, 2]</code> o <code>1 4 2</code>.</p>`;
 }
 function renderP1(c = 1){
